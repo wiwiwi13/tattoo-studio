@@ -1,0 +1,1910 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Чаты | TATTOO STUDIO</title>
+    <meta name="description" content="Общайтесь с мастерами и администрацией тату-студии">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-dark: #0a0a0a;
+            --bg-card: #111111;
+            --bg-elevated: #1a1a1a;
+            --accent: #E65100;
+            --accent-hover: #FF6D00;
+            --accent-glow: rgba(230, 81, 0, 0.25);
+            --text-primary: #FFFFFF;
+            --text-secondary: #B0B0B0;
+            --text-muted: #6B6B6B;
+            --border: #222222;
+            --success: #00C853;
+            --error: #D32F2F;
+            --transition: all 0.3s ease;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* ===== НАВБАР ===== */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            padding: 1.5rem 2rem;
+            transition: var(--transition);
+        }
+
+        .navbar.scrolled {
+            padding: 0.8rem 2rem;
+            background: rgba(10, 10, 10, 0.95);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        .nav-menu {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 2rem;
+            list-style: none;
+            background: rgba(20, 20, 20, 0.8);
+            backdrop-filter: blur(12px);
+            padding: 0.8rem 2rem;
+            border-radius: 60px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            transition: var(--transition);
+        }
+
+        .navbar.scrolled .nav-menu {
+            background: rgba(10, 10, 10, 0.95);
+            padding: 0.6rem 1.8rem;
+        }
+
+        .nav-menu li a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.9rem;
+            transition: var(--transition);
+            padding: 0.5rem 0;
+            position: relative;
+        }
+
+        .nav-menu li a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--accent);
+            transition: width 0.3s ease;
+        }
+
+        .nav-menu li a:hover::after,
+        .nav-menu li a.active::after {
+            width: 100%;
+        }
+
+        .nav-menu li a:hover,
+        .nav-menu li a.active {
+            color: var(--accent);
+        }
+
+        .nav-logo {
+            position: absolute;
+            left: 0;
+            font-size: 1.4rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #fff 0%, var(--accent) 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-decoration: none;
+        }
+
+        .nav-right {
+            position: absolute;
+            right: 0;
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .nav-icon {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            width: 38px;
+            height: 38px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition);
+            color: var(--text-secondary);
+            text-decoration: none;
+        }
+
+        .nav-icon:hover {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: white;
+        }
+
+        .burger {
+            display: none;
+            flex-direction: column;
+            cursor: pointer;
+            background: none;
+            border: none;
+            padding: 0.5rem;
+            z-index: 1001;
+        }
+
+        .burger span {
+            width: 24px;
+            height: 2px;
+            background: var(--text-primary);
+            margin: 3px 0;
+            transition: 0.3s;
+            border-radius: 2px;
+        }
+
+        @media (max-width: 768px) {
+            .navbar { padding: 1rem; }
+            .nav-logo { position: relative; font-size: 1.2rem; }
+            .nav-container { justify-content: space-between; }
+            .nav-menu {
+                position: fixed;
+                top: 0;
+                right: -100%;
+                width: 280px;
+                height: 100vh;
+                flex-direction: column;
+                justify-content: flex-start;
+                padding: 5rem 1.5rem 2rem;
+                gap: 1.5rem;
+                border-radius: 0;
+                background: #0a0a0a;
+                transition: right 0.3s ease;
+                align-items: flex-start;
+            }
+            .nav-menu.active { right: 0; }
+            .burger { display: flex; }
+            .burger.active span:nth-child(1) { transform: rotate(45deg) translate(5px, 5px); }
+            .burger.active span:nth-child(2) { opacity: 0; }
+            .burger.active span:nth-child(3) { transform: rotate(-45deg) translate(7px, -6px); }
+            .nav-right { position: static; }
+        }
+
+        /* Контент */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 7rem 1rem 4rem;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .section-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .accent-line {
+            width: 60px;
+            height: 3px;
+            background: var(--accent);
+            margin: 0.5rem auto 0;
+        }
+
+        /* Чат контейнер - адаптивный */
+        .chat-container {
+            display: flex;
+            height: calc(100vh - 160px);
+            min-height: 500px;
+            background: var(--bg-elevated);
+            border-radius: 20px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            position: relative;
+        }
+
+        /* Список диалогов - адаптивная ширина */
+        .chats-sidebar {
+            width: 320px;
+            background: var(--bg-card);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.3s ease;
+        }
+
+        @media (max-width: 768px) {
+            .chats-sidebar {
+                position: absolute;
+                left: 0;
+                top: 0;
+                bottom: 0;
+                z-index: 10;
+                transform: translateX(-100%);
+                width: 280px;
+            }
+            
+            .chats-sidebar.active {
+                transform: translateX(0);
+            }
+            
+            .chat-container.sidebar-open .messages-area {
+                opacity: 0.5;
+                pointer-events: none;
+            }
+        }
+
+        .chats-header {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .chats-header h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 0.8rem;
+        }
+
+        .chat-search {
+            width: 100%;
+            padding: 0.6rem 0.8rem;
+            background: var(--bg-dark);
+            border: 1px solid var(--border);
+            border-radius: 30px;
+            color: var(--text-primary);
+            font-size: 0.8rem;
+        }
+
+        .chat-search:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .chats-list {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .chat-item {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            padding: 0.8rem;
+            cursor: pointer;
+            transition: var(--transition);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .chat-item:hover {
+            background: rgba(230, 81, 0, 0.08);
+        }
+
+        .chat-item.active {
+            background: rgba(230, 81, 0, 0.15);
+            border-left: 3px solid var(--accent);
+        }
+
+        .chat-avatar {
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-hover));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.1rem;
+            flex-shrink: 0;
+            color: white;
+            overflow: hidden;
+        }
+
+        .chat-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .chat-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .chat-name {
+            font-weight: 600;
+            font-size: 0.85rem;
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.2rem;
+        }
+
+        .chat-last-message {
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .chat-time {
+            font-size: 0.55rem;
+            color: var(--text-muted);
+        }
+
+        .unread-badge {
+            background: var(--accent);
+            color: white;
+            border-radius: 12px;
+            padding: 0.15rem 0.4rem;
+            font-size: 0.6rem;
+            font-weight: 600;
+            min-width: 18px;
+            text-align: center;
+        }
+
+        /* Область сообщений */
+        .messages-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: var(--bg-dark);
+        }
+
+        .mobile-back-btn {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--accent);
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            margin-right: 0.5rem;
+        }
+
+        @media (max-width: 768px) {
+            .mobile-back-btn {
+                display: block;
+            }
+        }
+
+        .no-chat-selected {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            color: var(--text-muted);
+            gap: 1rem;
+            text-align: center;
+            padding: 1rem;
+        }
+
+        .messages-header {
+            padding: 0.8rem 1rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            background: var(--bg-elevated);
+        }
+
+        .messages-header-avatar {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-hover));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1rem;
+            color: white;
+            overflow: hidden;
+        }
+
+        .messages-header-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .messages-header-info h4 {
+            font-size: 0.95rem;
+            margin-bottom: 0.2rem;
+        }
+
+        .messages-header-info p {
+            font-size: 0.65rem;
+            color: var(--text-muted);
+        }
+
+        .messages-scroll {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        /* Сообщения */
+        .message-wrapper {
+            display: flex;
+            width: 100%;
+            animation: fadeInMessage 0.2s ease;
+        }
+
+        .message-wrapper.outgoing {
+            justify-content: flex-end;
+        }
+
+        .message-wrapper.incoming {
+            justify-content: flex-start;
+        }
+
+        .message-bubble {
+            max-width: 75%;
+            padding: 0.5rem 0.8rem;
+            border-radius: 18px;
+            position: relative;
+            word-wrap: break-word;
+        }
+
+        @media (max-width: 480px) {
+            .message-bubble {
+                max-width: 85%;
+            }
+        }
+
+        .message-wrapper.outgoing .message-bubble {
+            background: var(--accent);
+            border-top-right-radius: 4px;
+            color: white;
+        }
+
+        .message-wrapper.incoming .message-bubble {
+            background: var(--bg-elevated);
+            border-top-left-radius: 4px;
+            color: var(--text-primary);
+        }
+
+        .message-text {
+            font-size: 0.8rem;
+            line-height: 1.4;
+        }
+
+        .message-time {
+            font-size: 0.5rem;
+            margin-top: 0.2rem;
+            text-align: right;
+            opacity: 0.7;
+        }
+
+        .edited-badge {
+            font-size: 0.55rem;
+            opacity: 0.6;
+            margin-left: 0.3rem;
+        }
+
+        .deleted-message {
+            font-style: italic;
+            opacity: 0.6;
+        }
+
+        .message-media {
+            max-width: 200px;
+            border-radius: 12px;
+            cursor: pointer;
+        }
+
+        .message-media img {
+            width: 100%;
+            border-radius: 12px;
+        }
+
+        .message-media video {
+            width: 100%;
+            border-radius: 12px;
+        }
+
+        /* Контекстное меню */
+        .message-menu {
+            position: fixed;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 0.3rem;
+            z-index: 1000;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            display: none;
+            min-width: 150px;
+        }
+
+        .message-menu.active {
+            display: block;
+        }
+
+        .message-menu-item {
+            padding: 0.5rem 1rem;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: var(--transition);
+            font-size: 0.8rem;
+            color: var(--text-primary);
+        }
+
+        .message-menu-item:hover {
+            background: var(--accent);
+            color: white;
+        }
+
+        .message-menu-item.danger {
+            color: #ff6b6b;
+        }
+
+        .message-menu-item.danger:hover {
+            background: var(--error);
+            color: white;
+        }
+
+        /* Область ввода */
+        .message-input-area {
+            padding: 0.8rem;
+            border-top: 1px solid var(--border);
+            background: var(--bg-elevated);
+        }
+
+        .input-container {
+            display: flex;
+            gap: 0.5rem;
+            align-items: flex-end;
+        }
+
+        .attach-btn, .emoji-btn {
+            background: var(--bg-dark);
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: var(--transition);
+            flex-shrink: 0;
+        }
+
+        .attach-btn:hover, .emoji-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .message-input {
+            flex: 1;
+            padding: 0.6rem 0.8rem;
+            background: var(--bg-dark);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            color: var(--text-primary);
+            resize: none;
+            font-family: inherit;
+            font-size: 0.8rem;
+            max-height: 100px;
+        }
+
+        .message-input:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .send-btn {
+            background: var(--accent);
+            border: none;
+            color: white;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: var(--transition);
+            flex-shrink: 0;
+        }
+
+        .send-btn:hover {
+            background: var(--accent-hover);
+            transform: scale(1.05);
+        }
+
+        /* Мобильное меню бургер для чатов */
+        .mobile-chats-toggle {
+            display: none;
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            width: 50px;
+            height: 50px;
+            background: var(--accent);
+            border-radius: 50%;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 100;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            border: none;
+            color: white;
+            font-size: 1.2rem;
+        }
+
+        @media (max-width: 768px) {
+            .mobile-chats-toggle {
+                display: flex;
+            }
+        }
+
+        /* Модальные окна */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(5px);
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            visibility: hidden;
+            opacity: 0;
+            transition: var(--transition);
+        }
+
+        .modal-overlay.active {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        .modal-content {
+            background: var(--bg-elevated);
+            border-radius: 20px;
+            padding: 1.2rem;
+            max-width: 350px;
+            width: 90%;
+            border: 1px solid var(--border);
+        }
+
+        .modal-header {
+            margin-bottom: 0.8rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .modal-body {
+            margin-bottom: 1.2rem;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 0.8rem;
+            justify-content: flex-end;
+        }
+
+        .modal-btn {
+            padding: 0.4rem 0.8rem;
+            border-radius: 8px;
+            cursor: pointer;
+            border: none;
+            font-size: 0.8rem;
+        }
+
+        .modal-btn-cancel {
+            background: var(--bg-dark);
+            color: var(--text-secondary);
+            border: 1px solid var(--border);
+        }
+
+        .modal-btn-confirm {
+            background: var(--accent);
+            color: white;
+        }
+
+        .edit-dialog {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 1.2rem;
+            z-index: 2000;
+            width: 320px;
+            display: none;
+        }
+
+        @media (max-width: 480px) {
+            .edit-dialog {
+                width: 280px;
+            }
+        }
+
+        .edit-dialog.active {
+            display: block;
+        }
+
+        .edit-dialog input {
+            width: 100%;
+            padding: 0.7rem;
+            background: var(--bg-dark);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: var(--text-primary);
+            margin-bottom: 0.8rem;
+            font-size: 0.85rem;
+        }
+
+        .emoji-picker {
+            position: absolute;
+            bottom: 70px;
+            left: 10px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 0.5rem;
+            display: none;
+            grid-template-columns: repeat(8, 1fr);
+            gap: 0.3rem;
+            max-width: 260px;
+            z-index: 100;
+        }
+
+        @media (max-width: 500px) {
+            .emoji-picker {
+                grid-template-columns: repeat(6, 1fr);
+                max-width: 220px;
+            }
+        }
+
+        .emoji-picker.active {
+            display: grid;
+        }
+
+        .emoji-picker span {
+            font-size: 1.1rem;
+            cursor: pointer;
+            padding: 0.3rem;
+            text-align: center;
+            border-radius: 8px;
+            transition: var(--transition);
+        }
+
+        .emoji-picker span:hover {
+            background: var(--accent);
+        }
+
+        .image-viewer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 3000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .image-viewer img {
+            max-width: 90%;
+            max-height: 90%;
+            object-fit: contain;
+        }
+
+        .file-input-hidden {
+            display: none;
+        }
+
+        .toast-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1100;
+        }
+
+        .toast {
+            background: var(--bg-elevated);
+            border-left: 3px solid var(--accent);
+            border-radius: 8px;
+            padding: 0.6rem 1rem;
+            margin-top: 0.5rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            animation: slideIn 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            font-size: 0.8rem;
+        }
+
+        .toast.success { border-left-color: var(--success); }
+        .toast.error { border-left-color: var(--error); }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        @keyframes fadeInMessage {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .loader {
+            width: 40px;
+            height: 40px;
+            border: 3px solid var(--border);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 2rem auto;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        .fade-up {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.6s ease;
+        }
+
+        .fade-up.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .footer {
+            background: var(--bg-elevated);
+            border-top: 1px solid var(--border);
+            padding: 1.5rem 1rem 0.8rem;
+            margin-top: 1rem;
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1rem;
+        }
+
+        .footer-logo {
+            font-size: 1.2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #fff, var(--accent));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .footer-links h4 {
+            margin-bottom: 0.6rem;
+            font-size: 0.8rem;
+        }
+
+        .footer-links a {
+            display: block;
+            color: var(--text-secondary);
+            text-decoration: none;
+            margin-bottom: 0.3rem;
+            font-size: 0.7rem;
+            transition: var(--transition);
+        }
+
+        .footer-links a:hover {
+            color: var(--accent);
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 1rem;
+            margin-top: 1rem;
+            border-top: 1px solid var(--border);
+            color: var(--text-muted);
+            font-size: 0.65rem;
+        }
+
+        .scroll-top {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 40px;
+            height: 40px;
+            background: var(--accent);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            opacity: 0;
+            visibility: hidden;
+            transition: var(--transition);
+            z-index: 99;
+            border: none;
+            color: white;
+        }
+
+        .scroll-top.active {
+            opacity: 1;
+            visibility: visible;
+        }
+    </style>
+</head>
+<body>
+
+<!-- НАВБАР -->
+<nav class="navbar" id="navbar">
+    <div class="nav-container">
+        <a href="index.html" class="nav-logo">TATTOO</a>
+        <ul class="nav-menu" id="navMenu">
+            <li><a href="index.html">Главная</a></li>
+            <li><a href="portfolio.html">Портфолио</a></li>
+            <li><a href="calculator.html">Калькулятор</a></li>
+            <li><a href="booking.html">Запись</a></li>
+            <li><a href="chat.html" class="active">Чаты</a></li>
+        </ul>
+        <div class="nav-right">
+            <a href="login.html" class="nav-icon" id="authLink"><i class="fas fa-user"></i></a>
+            <div class="burger" id="burger"><span></span><span></span><span></span></div>
+        </div>
+    </div>
+</nav>
+
+<!-- КНОПКА ДЛЯ МОБИЛЬНЫХ - ПОКАЗАТЬ СПИСОК ЧАТОВ -->
+<button class="mobile-chats-toggle" id="mobileChatsToggle">
+    <i class="fas fa-comments"></i>
+</button>
+
+<!-- ОСНОВНОЙ КОНТЕНТ -->
+<main>
+    <div class="container">
+        <div class="section-header fade-up">
+            <h1 class="section-title">Сообщения</h1>
+            <div class="accent-line"></div>
+            <p style="color: var(--text-secondary); margin-top: 0.5rem; font-size: 0.85rem;">Общайтесь с мастерами и администрацией</p>
+        </div>
+
+        <div id="unauthorizedMessage" class="fade-up" style="display: none; text-align: center; padding: 2rem;">
+            <div class="chat-container" style="justify-content: center; align-items: center; min-height: 300px;">
+                <div style="text-align: center;">
+                    <i class="fas fa-lock" style="font-size: 2.5rem; color: var(--text-muted); margin-bottom: 0.8rem;"></i>
+                    <p style="margin-bottom: 1rem;">Войдите в аккаунт, чтобы просмотреть сообщения</p>
+                    <a href="login.html" class="btn-primary" style="display: inline-block; padding: 0.6rem 1.2rem; background: var(--accent); color: white; text-decoration: none; border-radius: 30px; font-size: 0.85rem;">Войти</a>
+                </div>
+            </div>
+        </div>
+
+        <div id="authorizedContent" class="fade-up" style="display: none;">
+            <div class="chat-container" id="chatContainer">
+                <!-- Список диалогов -->
+                <div class="chats-sidebar" id="chatsSidebar">
+                    <div class="chats-header">
+                        <h3>Диалоги</h3>
+                        <input type="text" class="chat-search" id="chatSearch" placeholder="Поиск диалога...">
+                    </div>
+                    <div class="chats-list" id="chatsList">
+                        <div class="loader"></div>
+                    </div>
+                </div>
+
+                <!-- Область сообщений -->
+                <div class="messages-area" id="messagesArea">
+                    <div id="noChatSelected" class="no-chat-selected">
+                        <i class="fas fa-comments" style="font-size: 2.5rem; opacity: 0.5;"></i>
+                        <p style="font-size: 0.85rem;">Выберите диалог для начала общения</p>
+                    </div>
+                    
+                    <div id="chatContent" style="display: none; flex-direction: column; height: 100%;">
+                        <div class="messages-header">
+                            <button class="mobile-back-btn" id="mobileBackBtn" style="display: none;">
+                                <i class="fas fa-arrow-left"></i>
+                            </button>
+                            <div class="messages-header-avatar" id="chatHeaderAvatar">М</div>
+                            <div class="messages-header-info">
+                                <h4 id="chatHeaderName">Имя</h4>
+                                <p id="chatHeaderRole">Роль</p>
+                            </div>
+                        </div>
+                        <div class="messages-scroll" id="messagesScroll">
+                            <div id="messagesList"></div>
+                        </div>
+                        <div class="message-input-area">
+                            <div class="input-container">
+                                <button class="attach-btn" id="attachBtn"><i class="fas fa-paperclip"></i></button>
+                                <input type="file" id="fileInput" class="file-input-hidden" accept="image/*,video/*">
+                                <button class="emoji-btn" id="emojiBtn"><i class="far fa-smile-wink"></i></button>
+                                <div class="emoji-picker" id="emojiPicker">
+                                    <span>😀</span><span>😂</span><span>😍</span><span>😎</span><span>😢</span><span>😡</span>
+                                    <span>👍</span><span>❤️</span><span>🔥</span><span>🎉</span><span>✨</span><span>💪</span>
+                                    <span>🙏</span><span>🤝</span><span>👋</span><span>💯</span><span>😘</span><span>🥰</span>
+                                    <span>🤔</span><span>😴</span><span>🥺</span><span>😱</span>
+                                </div>
+                                <textarea class="message-input" id="messageInput" placeholder="Сообщение..." rows="1"></textarea>
+                                <button class="send-btn" id="sendBtn"><i class="fas fa-paper-plane"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<!-- ФУТЕР -->
+<footer class="footer">
+    <div class="footer-content">
+        <div>
+            <div class="footer-logo">TATTOO STUDIO</div>
+            <p style="color: var(--text-secondary); margin-top: 0.3rem; font-size: 0.7rem;">Премиальная тату-студия</p>
+        </div>
+        <div class="footer-links">
+            <h4>Навигация</h4>
+            <a href="index.html">Главная</a>
+            <a href="portfolio.html">Портфолио</a>
+            <a href="calculator.html">Калькулятор</a>
+            <a href="booking.html">Запись</a>
+        </div>
+        <div class="footer-links">
+            <h4>Контакты</h4>
+            <a href="#">Москва, ул. Тверская 15</a>
+            <a href="tel:+79991234567">+7 (999) 123-45-67</a>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <p>© 2024 TATTOO STUDIO. Все права защищены.</p>
+    </div>
+</footer>
+
+<button class="scroll-top" id="scrollTopBtn"><i class="fas fa-arrow-up"></i></button>
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- Модальные окна -->
+<div class="modal-overlay" id="confirmModal">
+    <div class="modal-content">
+        <div class="modal-header">Подтверждение</div>
+        <div class="modal-body" id="confirmMessage">Вы уверены?</div>
+        <div class="modal-buttons">
+            <button class="modal-btn modal-btn-cancel" id="confirmCancel">Отмена</button>
+            <button class="modal-btn modal-btn-confirm" id="confirmOk">Да</button>
+        </div>
+    </div>
+</div>
+
+<div class="edit-dialog" id="editDialog">
+    <h3 style="margin-bottom: 0.8rem; color: var(--text-primary); font-size: 1rem;">Редактировать сообщение</h3>
+    <input type="text" id="editInput" placeholder="Новый текст...">
+    <div class="modal-buttons">
+        <button class="modal-btn modal-btn-cancel" id="editCancel">Отмена</button>
+        <button class="modal-btn modal-btn-confirm" id="editSave">Сохранить</button>
+    </div>
+</div>
+
+<script>
+// ==================== ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ ====================
+let currentUserId = null;
+let currentUserRole = null;
+let currentChatId = null;
+let allChats = [];
+let messagePolling = null;
+let currentMenuMessageId = null;
+let currentMenuMessageText = null;
+
+// ==================== ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ====================
+function showToast(message, type) {
+    const container = document.getElementById('toastContainer');
+    const toast = document.createElement('div');
+    toast.className = `toast ${type}`;
+    toast.innerHTML = `<span>${message}</span><button class="toast-close" onclick="this.parentElement.remove()" style="background:none; border:none; color:var(--text-muted); cursor:pointer;">×</button>`;
+    container.appendChild(toast);
+    setTimeout(() => toast.remove(), 3000);
+}
+
+function showConfirm(message, onConfirm) {
+    const modal = document.getElementById('confirmModal');
+    document.getElementById('confirmMessage').textContent = message;
+    const handleConfirm = () => {
+        modal.classList.remove('active');
+        confirmBtn.removeEventListener('click', handleConfirm);
+        cancelBtn.removeEventListener('click', handleCancel);
+        onConfirm();
+    };
+    const handleCancel = () => {
+        modal.classList.remove('active');
+        confirmBtn.removeEventListener('click', handleConfirm);
+        cancelBtn.removeEventListener('click', handleCancel);
+    };
+    const confirmBtn = document.getElementById('confirmOk');
+    const cancelBtn = document.getElementById('confirmCancel');
+    confirmBtn.addEventListener('click', handleConfirm);
+    cancelBtn.addEventListener('click', handleCancel);
+    modal.classList.add('active');
+}
+
+function formatMessageTime(dateString) {
+    const date = new Date(dateString);
+    const now = new Date();
+    const diff = now - date;
+    if (diff < 24 * 60 * 60 * 1000) {
+        return date.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+    }
+    return date.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' });
+}
+
+function formatChatTime(dateString) {
+    if (!dateString) return '';
+    const date = new Date(dateString);
+    const now = new Date();
+    const diff = now - date;
+    if (diff < 24 * 60 * 60 * 1000) {
+        return date.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+    }
+    return date.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' });
+}
+
+function getRoleText(role) {
+    const roles = { 'admin': 'Администратор', 'master': 'Мастер', 'client': 'Клиент' };
+    return roles[role] || role;
+}
+
+function escapeHtml(text) {
+    if (!text) return '';
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+function viewMedia(url, type) {
+    const viewer = document.createElement('div');
+    viewer.className = 'image-viewer';
+    if (type === 'image') {
+        viewer.innerHTML = `<img src="${url}" alt="Просмотр">`;
+    } else {
+        viewer.innerHTML = `<video src="${url}" controls autoplay style="max-width: 90%; max-height: 90%;"></video>`;
+    }
+    viewer.addEventListener('click', () => viewer.remove());
+    document.body.appendChild(viewer);
+}
+
+// ==================== МОБИЛЬНЫЕ ФУНКЦИИ ====================
+function initMobileFeatures() {
+    const mobileToggle = document.getElementById('mobileChatsToggle');
+    const chatsSidebar = document.getElementById('chatsSidebar');
+    const chatContainer = document.getElementById('chatContainer');
+    const mobileBackBtn = document.getElementById('mobileBackBtn');
+    
+    if (mobileToggle) {
+        mobileToggle.addEventListener('click', () => {
+            chatsSidebar.classList.add('active');
+            chatContainer.classList.add('sidebar-open');
+        });
+    }
+    
+    if (mobileBackBtn) {
+        mobileBackBtn.addEventListener('click', () => {
+            chatsSidebar.classList.remove('active');
+            chatContainer.classList.remove('sidebar-open');
+            // Очищаем текущий чат на мобильных
+            if (window.innerWidth <= 768) {
+                document.getElementById('chatContent').style.display = 'none';
+                document.getElementById('noChatSelected').style.display = 'flex';
+                currentChatId = null;
+                if (messagePolling) clearInterval(messagePolling);
+            }
+        });
+    }
+    
+    // При изменении размера окна
+    window.addEventListener('resize', () => {
+        if (window.innerWidth > 768) {
+            chatsSidebar.classList.remove('active');
+            chatContainer.classList.remove('sidebar-open');
+        }
+    });
+}
+
+// ==================== ЗАГРУЗКА ЧАТОВ ====================
+async function loadChats() {
+    const token = localStorage.getItem('token');
+    if (!token) return;
+    
+    try {
+        const response = await fetch('http://localhost/tattoo-studio/api/chat/chats.php', {
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const result = await response.json();
+        
+        if (result.success) {
+            allChats = result.data || [];
+            renderChatsList(allChats);
+            updateUnreadBadge();
+        }
+    } catch(e) {
+        console.error('Error loading chats:', e);
+    }
+}
+
+function renderChatsList(chats) {
+    const container = document.getElementById('chatsList');
+    const searchTerm = document.getElementById('chatSearch')?.value.toLowerCase() || '';
+    const filteredChats = searchTerm ? chats.filter(chat => chat.other_name.toLowerCase().includes(searchTerm)) : chats;
+    
+    if (!filteredChats || filteredChats.length === 0) {
+        container.innerHTML = '<div class="empty-state">Нет диалогов</div>';
+        return;
+    }
+    
+    container.innerHTML = filteredChats.map(chat => `
+        <div class="chat-item ${currentChatId == chat.id ? 'active' : ''}" 
+             data-chat-id="${chat.id}" 
+             data-other-id="${chat.other_id}" 
+             data-other-name="${escapeHtml(chat.other_name)}" 
+             data-other-role="${chat.other_role}" 
+             data-other-avatar="${chat.other_avatar || ''}">
+            <div class="chat-avatar">${chat.other_avatar ? `<img src="${chat.other_avatar}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">` : escapeHtml(chat.other_name.charAt(0))}</div>
+            <div class="chat-info">
+                <div class="chat-name">
+                    <span>${escapeHtml(chat.other_name)}</span>
+                    <span class="chat-time">${formatChatTime(chat.last_message_time)}</span>
+                </div>
+                <div class="chat-last-message">${escapeHtml(chat.last_message || 'Нет сообщений')}</div>
+            </div>
+            ${chat.unread_count > 0 ? `<span class="unread-badge">${chat.unread_count > 9 ? '9+' : chat.unread_count}</span>` : ''}
+        </div>
+    `).join('');
+    
+    document.querySelectorAll('.chat-item').forEach(item => {
+        item.addEventListener('click', () => {
+            openChat(
+                item.dataset.chatId, 
+                item.dataset.otherId, 
+                item.dataset.otherName, 
+                item.dataset.otherRole, 
+                item.dataset.otherAvatar
+            );
+            // На мобильных закрываем сайдбар после выбора чата
+            if (window.innerWidth <= 768) {
+                document.getElementById('chatsSidebar').classList.remove('active');
+                document.getElementById('chatContainer').classList.remove('sidebar-open');
+            }
+        });
+    });
+}
+
+// ==================== ОТКРЫТИЕ ЧАТА ====================
+async function openChat(chatId, otherId, otherName, otherRole, otherAvatar) {
+    currentChatId = parseInt(chatId);
+    
+    document.getElementById('noChatSelected').style.display = 'none';
+    document.getElementById('chatContent').style.display = 'flex';
+    document.getElementById('chatHeaderName').textContent = otherName;
+    document.getElementById('chatHeaderRole').textContent = getRoleText(otherRole);
+    
+    const avatarContainer = document.getElementById('chatHeaderAvatar');
+    if (otherAvatar && otherAvatar !== 'null' && otherAvatar !== '') {
+        avatarContainer.innerHTML = `<img src="${otherAvatar}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`;
+    } else {
+        avatarContainer.innerHTML = otherName.charAt(0);
+    }
+    
+    // Показываем кнопку назад на мобильных
+    const mobileBackBtn = document.getElementById('mobileBackBtn');
+    if (mobileBackBtn && window.innerWidth <= 768) {
+        mobileBackBtn.style.display = 'block';
+    }
+    
+    renderChatsList(allChats);
+    await loadMessages(chatId);
+    await markMessagesAsRead(chatId);
+    
+    if (messagePolling) clearInterval(messagePolling);
+    messagePolling = setInterval(async () => {
+        if (currentChatId) {
+            await checkNewMessages(currentChatId);
+        }
+        await loadChats();
+    }, 5000);
+}
+
+async function markMessagesAsRead(chatId) {
+    const token = localStorage.getItem('token');
+    if (!token) return;
+    
+    try {
+        await fetch(`http://localhost/tattoo-studio/api/chat/mark-read.php?chat_id=${chatId}`, {
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        await loadChats();
+    } catch(e) {}
+}
+
+// ==================== ЗАГРУЗКА СООБЩЕНИЙ ====================
+let lastMessageId = 0;
+
+async function loadMessages(chatId) {
+    const token = localStorage.getItem('token');
+    if (!token) return;
+    
+    try {
+        const response = await fetch(`http://localhost/tattoo-studio/api/chat/messages.php?chat_id=${chatId}`, {
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const result = await response.json();
+        
+        if (result.success && result.data) {
+            const messages = result.data;
+            if (messages.length > 0) {
+                lastMessageId = messages[messages.length - 1].id;
+            }
+            renderMessages(messages);
+            const scrollDiv = document.getElementById('messagesScroll');
+            scrollDiv.scrollTop = scrollDiv.scrollHeight;
+        }
+    } catch(e) {
+        console.error('Error loading messages:', e);
+    }
+}
+
+async function checkNewMessages(chatId) {
+    const token = localStorage.getItem('token');
+    if (!token) return;
+    
+    try {
+        const response = await fetch(`http://localhost/tattoo-studio/api/chat/messages.php?chat_id=${chatId}`, {
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const result = await response.json();
+        
+        if (result.success && result.data) {
+            const messages = result.data;
+            const newMessages = messages.filter(m => m.id > lastMessageId);
+            if (newMessages.length > 0) {
+                newMessages.forEach(msg => appendMessage(msg));
+                lastMessageId = messages[messages.length - 1].id;
+                await markMessagesAsRead(chatId);
+            }
+        }
+    } catch(e) {
+        console.error('Error checking new messages:', e);
+    }
+}
+
+function renderMessages(messages) {
+    const container = document.getElementById('messagesList');
+    if (!messages || messages.length === 0) {
+        container.innerHTML = '<div class="empty-state">Нет сообщений. Напишите что-нибудь!</div>';
+        return;
+    }
+    
+    container.innerHTML = '';
+    messages.forEach(msg => appendMessage(msg));
+}
+
+function appendMessage(msg) {
+    const container = document.getElementById('messagesList');
+    const isOutgoing = msg.sender_id == currentUserId;
+    const isDeleted = msg.is_deleted == 1;
+    const isEdited = msg.edited_at && msg.edited_at !== null && !isDeleted;
+    const hasFile = msg.file_url && msg.file_url !== '';
+    
+    let content = '';
+    if (isDeleted) {
+        content = '<div class="message-text deleted-message"><i class="fas fa-ban"></i> Сообщение удалено</div>';
+    } else if (hasFile) {
+        let fileUrl = msg.file_url;
+        if (fileUrl && !fileUrl.startsWith('http')) fileUrl = 'http://localhost/tattoo-studio' + fileUrl;
+        if (msg.file_type === 'image') {
+            content = `<img src="${fileUrl}" class="message-media" onclick="viewMedia('${fileUrl}', 'image')">`;
+        } else if (msg.file_type === 'video') {
+            content = `<video src="${fileUrl}" class="message-media" controls preload="metadata" onclick="event.stopPropagation()"></video>`;
+        } else {
+            content = `<a href="${fileUrl}" target="_blank" class="message-text"><i class="fas fa-file"></i> Скачать файл</a>`;
+        }
+    } else {
+        content = `<div class="message-text">${escapeHtml(msg.message)}${isEdited ? '<span class="edited-badge"> (ред.)</span>' : ''}</div>`;
+    }
+    
+    const messageHtml = `
+        <div class="message-wrapper ${isOutgoing ? 'outgoing' : 'incoming'}" 
+             data-message-id="${msg.id}" 
+             data-message-text="${escapeHtml(msg.message)}" 
+             data-is-outgoing="${isOutgoing}"
+             data-is-deleted="${isDeleted}">
+            <div class="message-bubble">
+                ${content}
+                <div class="message-time">${formatMessageTime(msg.created_at)}</div>
+            </div>
+        </div>
+    `;
+    
+    container.insertAdjacentHTML('beforeend', messageHtml);
+    
+    const newMsg = document.querySelector(`.message-wrapper[data-message-id="${msg.id}"]`);
+    if (newMsg) {
+        newMsg.addEventListener('contextmenu', (e) => {
+            e.preventDefault();
+            showMessageMenu(e, msg.id, msg.message, isOutgoing, isDeleted);
+        });
+    }
+}
+
+// ==================== ОТПРАВКА СООБЩЕНИЙ ====================
+async function sendMessage() {
+    const message = document.getElementById('messageInput').value.trim();
+    if (!message) return;
+    
+    const token = localStorage.getItem('token');
+    if (!token || !currentChatId) return;
+    
+    try {
+        const response = await fetch('http://localhost/tattoo-studio/api/chat/send.php', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify({ chat_id: currentChatId, message: message })
+        });
+        const result = await response.json();
+        
+        if (result.success) {
+            document.getElementById('messageInput').value = '';
+            document.getElementById('messageInput').style.height = 'auto';
+            await checkNewMessages(currentChatId);
+            await loadChats();
+        } else {
+            showToast(result.error || 'Ошибка отправки', 'error');
+        }
+    } catch(e) {
+        showToast('Ошибка отправки', 'error');
+    }
+}
+
+async function sendFile(file) {
+    const token = localStorage.getItem('token');
+    if (!token || !currentChatId) return;
+    
+    if (file.size > 20 * 1024 * 1024) {
+        showToast('Файл слишком большой. Максимум 20MB', 'error');
+        return;
+    }
+    
+    const formData = new FormData();
+    formData.append('chat_id', currentChatId);
+    formData.append('file', file);
+    
+    try {
+        const response = await fetch('http://localhost/tattoo-studio/api/chat/upload-file.php', {
+            method: 'POST',
+            headers: { 'Authorization': `Bearer ${token}` },
+            body: formData
+        });
+        const result = await response.json();
+        
+        if (result.success) {
+            showToast('Файл отправлен', 'success');
+            await checkNewMessages(currentChatId);
+            await loadChats();
+        } else {
+            showToast(result.error || 'Ошибка отправки файла', 'error');
+        }
+    } catch(e) {
+        showToast('Ошибка отправки файла', 'error');
+    }
+}
+
+// ==================== РЕДАКТИРОВАНИЕ И УДАЛЕНИЕ ====================
+async function editMessage(messageId, newText) {
+    const token = localStorage.getItem('token');
+    
+    try {
+        const response = await fetch('http://localhost/tattoo-studio/api/chat/edit.php', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify({ message_id: messageId, message: newText })
+        });
+        const result = await response.json();
+        
+        if (result.success) {
+            showToast('Сообщение изменено', 'success');
+            const messageDiv = document.querySelector(`.message-wrapper[data-message-id="${messageId}"]`);
+            if (messageDiv) {
+                const bubble = messageDiv.querySelector('.message-bubble');
+                const textDiv = bubble.querySelector('.message-text');
+                if (textDiv) {
+                    textDiv.innerHTML = escapeHtml(newText) + '<span class="edited-badge"> (ред.)</span>';
+                    messageDiv.dataset.messageText = escapeHtml(newText);
+                }
+            }
+        } else {
+            showToast(result.error || 'Ошибка', 'error');
+        }
+    } catch(e) {
+        console.error('Edit error:', e);
+        showToast('Ошибка', 'error');
+    }
+}
+
+async function deleteMessage(messageId) {
+    const token = localStorage.getItem('token');
+    
+    try {
+        const response = await fetch('http://localhost/tattoo-studio/api/chat/delete.php', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify({ message_id: messageId })
+        });
+        const result = await response.json();
+        
+        if (result.success) {
+            showToast('Сообщение удалено', 'success');
+            const messageDiv = document.querySelector(`.message-wrapper[data-message-id="${messageId}"]`);
+            if (messageDiv) {
+                const bubble = messageDiv.querySelector('.message-bubble');
+                bubble.innerHTML = `<div class="message-text deleted-message"><i class="fas fa-ban"></i> Сообщение удалено</div>
+                                   <div class="message-time">${formatMessageTime(new Date())}</div>`;
+                messageDiv.dataset.isDeleted = 'true';
+            }
+        } else {
+            showToast(result.error || 'Ошибка', 'error');
+        }
+    } catch(e) {
+        console.error('Delete error:', e);
+        showToast('Ошибка', 'error');
+    }
+}
+
+function showEditDialog(messageId, currentText) {
+    const dialog = document.getElementById('editDialog');
+    const input = document.getElementById('editInput');
+    input.value = currentText;
+    dialog.classList.add('active');
+    
+    const saveBtn = document.getElementById('editSave');
+    const cancelBtn = document.getElementById('editCancel');
+    
+    const handleSave = () => {
+        const newText = input.value.trim();
+        if (newText && newText !== currentText) editMessage(messageId, newText);
+        dialog.classList.remove('active');
+        saveBtn.removeEventListener('click', handleSave);
+        cancelBtn.removeEventListener('click', handleCancel);
+    };
+    
+    const handleCancel = () => {
+        dialog.classList.remove('active');
+        saveBtn.removeEventListener('click', handleSave);
+        cancelBtn.removeEventListener('click', handleCancel);
+    };
+    
+    saveBtn.addEventListener('click', handleSave);
+    cancelBtn.addEventListener('click', handleCancel);
+}
+
+function showMessageMenu(e, messageId, messageText, isOutgoing, isDeleted) {
+    e.preventDefault();
+    e.stopPropagation();
+    
+    const oldMenu = document.getElementById('messageMenu');
+    if (oldMenu) oldMenu.remove();
+    
+    const menu = document.createElement('div');
+    menu.className = 'message-menu';
+    menu.id = 'messageMenu';
+    menu.innerHTML = `
+        <div class="message-menu-item" id="editMessageBtn"><i class="fas fa-edit"></i> Редактировать</div>
+        <div class="message-menu-item danger" id="deleteMessageBtn"><i class="fas fa-trash"></i> Удалить</div>
+    `;
+    document.body.appendChild(menu);
+    
+    currentMenuMessageId = messageId;
+    currentMenuMessageText = messageText;
+    
+    menu.style.left = e.pageX + 'px';
+    menu.style.top = e.pageY + 'px';
+    menu.classList.add('active');
+    
+    const editBtn = document.getElementById('editMessageBtn');
+    const deleteBtn = document.getElementById('deleteMessageBtn');
+    
+    if (editBtn) editBtn.style.display = (isOutgoing && !isDeleted) ? 'flex' : 'none';
+    if (deleteBtn) deleteBtn.style.display = isOutgoing ? 'flex' : 'none';
+    
+    editBtn?.addEventListener('click', () => {
+        showEditDialog(currentMenuMessageId, currentMenuMessageText);
+        menu.classList.remove('active');
+    });
+    
+    deleteBtn?.addEventListener('click', () => {
+        showConfirm('Удалить сообщение?', () => deleteMessage(currentMenuMessageId));
+        menu.classList.remove('active');
+    });
+    
+    setTimeout(() => {
+        document.addEventListener('click', function closeMenu(e) {
+            if (!menu.contains(e.target)) {
+                menu.classList.remove('active');
+                document.removeEventListener('click', closeMenu);
+            }
+        });
+    }, 10);
+}
+
+// ==================== UI НАСТРОЙКИ ====================
+async function updateUnreadBadge() {
+    const token = localStorage.getItem('token');
+    if (!token) return;
+    
+    try {
+        const response = await fetch('http://localhost/tattoo-studio/api/chat/unread.php', {
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const result = await response.json();
+        const chatLink = document.getElementById('chatLink');
+        if (chatLink && result.success && result.unread_count > 0) {
+            chatLink.innerHTML = `Чаты <span style="background: var(--accent); border-radius: 12px; padding: 0 6px; margin-left: 5px; font-size: 0.7rem;">${result.unread_count > 9 ? '9+' : result.unread_count}</span>`;
+        } else if (chatLink) {
+            chatLink.innerHTML = 'Чаты';
+        }
+    } catch(e) {}
+}
+
+async function checkAuth() {
+    const token = localStorage.getItem('token');
+    if (!token) {
+        document.getElementById('unauthorizedMessage').style.display = 'block';
+        document.getElementById('authorizedContent').style.display = 'none';
+        return false;
+    }
+    
+    try {
+        const userData = JSON.parse(atob(token));
+        currentUserId = userData.user_id;
+        currentUserRole = userData.role;
+        document.getElementById('unauthorizedMessage').style.display = 'none';
+        document.getElementById('authorizedContent').style.display = 'block';
+        return true;
+    } catch(e) {
+        document.getElementById('unauthorizedMessage').style.display = 'block';
+        document.getElementById('authorizedContent').style.display = 'none';
+        return false;
+    }
+}
+
+function updateAuthLink() {
+    const token = localStorage.getItem('token');
+    const authLink = document.getElementById('authLink');
+    const chatLink = document.getElementById('chatLink');
+    
+    if (token) {
+        document.body.classList.add('authorized');
+        try {
+            const userData = JSON.parse(atob(token));
+            if (userData.role === 'admin') {
+                authLink.innerHTML = '<i class="fas fa-crown"></i>';
+                authLink.href = 'admin-panel.html';
+            } else if (userData.role === 'master') {
+                authLink.innerHTML = '<i class="fas fa-brush"></i>';
+                authLink.href = 'master-panel.html';
+            } else {
+                authLink.innerHTML = '<i class="fas fa-user"></i>';
+                authLink.href = 'profile.html';
+            }
+            if (chatLink) chatLink.style.display = 'block';
+        } catch(e) {
+            authLink.innerHTML = '<i class="fas fa-user"></i>';
+            authLink.href = 'login.html';
+        }
+    } else {
+        document.body.classList.remove('authorized');
+        authLink.innerHTML = '<i class="fas fa-user"></i>';
+        authLink.href = 'login.html';
+        if (chatLink) chatLink.style.display = 'none';
+    }
+}
+
+function setupEmojiPicker() {
+    const emojiBtn = document.getElementById('emojiBtn');
+    const emojiPicker = document.getElementById('emojiPicker');
+    const messageInput = document.getElementById('messageInput');
+    
+    if (emojiBtn) {
+        emojiBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            emojiPicker.classList.toggle('active');
+        });
+        
+        document.querySelectorAll('.emoji-picker span').forEach(emoji => {
+            emoji.addEventListener('click', () => {
+                messageInput.value += emoji.textContent;
+                messageInput.focus();
+                emojiPicker.classList.remove('active');
+            });
+        });
+        
+        document.addEventListener('click', (e) => {
+            if (!emojiPicker.contains(e.target) && e.target !== emojiBtn) {
+                emojiPicker.classList.remove('active');
+            }
+        });
+    }
+}
+
+function setupFileUpload() {
+    const attachBtn = document.getElementById('attachBtn');
+    const fileInput = document.getElementById('fileInput');
+    
+    if (attachBtn && fileInput) {
+        attachBtn.addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files[0]) sendFile(e.target.files[0]);
+            fileInput.value = '';
+        });
+    }
+}
+
+function setupAutoResize() {
+    const textarea = document.getElementById('messageInput');
+    if (textarea) {
+        textarea.addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = Math.min(this.scrollHeight, 100) + 'px';
+        });
+        textarea.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+    }
+}
+
+function handleNavbarScroll() {
+    const navbar = document.getElementById('navbar');
+    if (window.scrollY > 50) navbar.classList.add('scrolled');
+    else navbar.classList.remove('scrolled');
+}
+
+function handleScrollTop() {
+    const btn = document.getElementById('scrollTopBtn');
+    if (window.scrollY > 300) btn.classList.add('active');
+    else btn.classList.remove('active');
+}
+
+function initBurgerMenu() {
+    const burger = document.getElementById('burger');
+    const navMenu = document.getElementById('navMenu');
+    if (burger) {
+        burger.addEventListener('click', () => {
+            burger.classList.toggle('active');
+            navMenu.classList.toggle('active');
+            document.body.style.overflow = navMenu.classList.contains('active') ? 'hidden' : '';
+        });
+    }
+    document.querySelectorAll('.nav-menu a').forEach(link => {
+        link.addEventListener('click', () => {
+            burger?.classList.remove('active');
+            navMenu?.classList.remove('active');
+            document.body.style.overflow = '';
+        });
+    });
+}
+
+function checkFadeUp() {
+    document.querySelectorAll('.fade-up').forEach(el => {
+        const rect = el.getBoundingClientRect();
+        if (rect.top < window.innerHeight - 100) el.classList.add('visible');
+    });
+}
+
+// ==================== ИНИЦИАЛИЗАЦИЯ ====================
+document.addEventListener('DOMContentLoaded', async () => {
+    const isAuth = await checkAuth();
+    if (isAuth) {
+        await loadChats();
+        setupEmojiPicker();
+        setupFileUpload();
+        setupAutoResize();
+        initMobileFeatures();
+        
+        const urlParams = new URLSearchParams(window.location.search);
+        const chatIdFromUrl = urlParams.get('chat_id');
+        if (chatIdFromUrl) {
+            const checkInterval = setInterval(() => {
+                if (allChats && allChats.length > 0) {
+                    const chat = allChats.find(c => c.id == chatIdFromUrl);
+                    if (chat) {
+                        openChat(chat.id, chat.other_id, chat.other_name, chat.other_role, chat.other_avatar);
+                        clearInterval(checkInterval);
+                    }
+                }
+            }, 500);
+            setTimeout(() => clearInterval(checkInterval), 10000);
+        }
+    }
+    
+    document.getElementById('sendBtn')?.addEventListener('click', sendMessage);
+    document.getElementById('chatSearch')?.addEventListener('input', () => renderChatsList(allChats));
+    document.getElementById('scrollTopBtn')?.addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    
+    updateAuthLink();
+    initBurgerMenu();
+    
+    window.addEventListener('scroll', () => {
+        handleNavbarScroll();
+        handleScrollTop();
+        checkFadeUp();
+    });
+    
+    checkFadeUp();
+    
+    setInterval(() => {
+        if (localStorage.getItem('token')) {
+            updateUnreadBadge();
+            if (!currentChatId) loadChats();
+        }
+    }, 10000);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Профиль мастера | TATTOO STUDIO</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .master-profile-container {
+            display: flex;
+            gap: 2rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+        .master-cover {
+            flex: 2;
+            background: var(--bg-card);
+            border-radius: 24px;
+            padding: 2rem;
+            border: 1px solid var(--border);
+        }
+        .master-stats {
+            flex: 1;
+            background: var(--bg-card);
+            border-radius: 24px;
+            padding: 2rem;
+            border: 1px solid var(--border);
+        }
+        .master-avatar-large {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: var(--gradient-1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+            overflow: hidden;
+        }
+        .master-avatar-large img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .master-name-large {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 0.3rem;
+        }
+        .master-specialization {
+            color: var(--accent);
+            margin-bottom: 0.5rem;
+        }
+        .master-rating-large {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: var(--bg-primary);
+            padding: 0.3rem 0.8rem;
+            border-radius: 30px;
+            font-size: 0.8rem;
+            color: #FFC107;
+            margin-bottom: 1rem;
+        }
+        .master-bio {
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin-top: 1rem;
+        }
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.8rem 0;
+            border-bottom: 1px solid var(--border);
+        }
+        .stat-item:last-child {
+            border-bottom: none;
+        }
+        .stat-label {
+            color: var(--text-muted);
+        }
+        .stat-number {
+            color: var(--accent);
+            font-weight: bold;
+        }
+        .btn-chat-master {
+            background: var(--gradient-1);
+            color: white;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 40px;
+            cursor: pointer;
+            font-weight: 600;
+            width: 100%;
+            margin-top: 1.5rem;
+            transition: all 0.3s ease;
+        }
+        .btn-chat-master:hover {
+            transform: translateY(-2px);
+        }
+        .portfolio-feed {
+            max-width: 800px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+        .portfolio-post {
+            background: var(--bg-card);
+            border-radius: 20px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            transition: all 0.3s ease;
+        }
+        .portfolio-post:hover {
+            transform: translateY(-3px);
+            border-color: var(--accent);
+        }
+        .post-media {
+            width: 100%;
+            max-height: 500px;
+            object-fit: contain;
+            cursor: pointer;
+            background: #000;
+        }
+        .post-media video {
+            width: 100%;
+            max-height: 500px;
+        }
+        .post-description {
+            padding: 1rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+        .post-tags {
+            padding: 0 1rem 1rem;
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+        .tag {
+            font-size: 0.7rem;
+            padding: 0.3rem 0.8rem;
+            background: rgba(230, 81, 0, 0.1);
+            border-radius: 20px;
+            color: var(--accent);
+        }
+        .reviews-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+        .review-card {
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 1.5rem;
+            border: 1px solid var(--border);
+            transition: all 0.3s ease;
+        }
+        .review-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent);
+        }
+        .review-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        .review-client {
+            font-weight: bold;
+            color: var(--accent);
+        }
+        .review-rating {
+            color: #FFC107;
+            letter-spacing: 2px;
+        }
+        .review-text {
+            color: var(--text-secondary);
+            line-height: 1.5;
+            margin-bottom: 1rem;
+        }
+        .review-footer {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+        .back-to-portfolio {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            padding: 0.5rem 1rem;
+            border-radius: 30px;
+            cursor: pointer;
+            margin-bottom: 1.5rem;
+            transition: all 0.3s ease;
+        }
+        .back-to-portfolio:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+        @media (max-width: 768px) {
+            .master-profile-container { flex-direction: column; }
+            .master-avatar-large { width: 80px; height: 80px; font-size: 2rem; }
+            .master-name-large { font-size: 1.3rem; }
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="nav-container">
+        <a href="index.html" class="logo">✦ TATTOO STUDIO</a>
+        <div class="burger" id="burger">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+        <ul class="nav-menu" id="navMenu">
+            <li><a href="index.html"><i class="fas fa-home"></i> Главная</a></li>
+            <li><a href="portfolio.html" class="active"><i class="fas fa-images"></i> Портфолио</a></li>
+            <li><a href="calculator.html"><i class="fas fa-calculator"></i> Калькулятор</a></li>
+            <li><a href="booking.html"><i class="fas fa-calendar-alt"></i> Запись</a></li>
+            <li><a href="chat.html" id="chatLink"><i class="fas fa-comments"></i> Чаты</a></li>
+            <li><a href="login.html" id="authLink"><i class="fas fa-user"></i> Войти</a></li>
+        </ul>
+    </div>
+    <div class="overlay" id="overlay"></div>
+</nav>
+
+<main>
+    <div class="container-no-hero">
+        <a href="javascript:history.back()" class="back-to-portfolio">
+            <i class="fas fa-arrow-left"></i> Назад к портфолио
+        </a>
+        
+        <div id="masterContent" style="display: none;">
+            <div class="master-profile-container">
+                <div class="master-cover">
+                    <div class="master-avatar-large" id="masterAvatar">
+                        <span id="masterAvatarText">М</span>
+                    </div>
+                    <h1 class="master-name-large" id="masterName"></h1>
+                    <div class="master-specialization" id="masterSpecialization"></div>
+                    <div class="master-rating-large" id="masterRating"></div>
+                    <div class="master-bio" id="masterBio"></div>
+                </div>
+                <div class="master-stats">
+                    <h3><i class="fas fa-chart-line"></i> Статистика</h3>
+                    <div class="stat-item">
+                        <span class="stat-label"><i class="fas fa-clock"></i> Часовая ставка</span>
+                        <span class="stat-number" id="masterRate">— ₽</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label"><i class="fas fa-images"></i> Работ в портфолио</span>
+                        <span class="stat-number" id="masterWorksCount">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label"><i class="fas fa-star"></i> Средний рейтинг</span>
+                        <span class="stat-number" id="masterAvgRating">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label"><i class="fas fa-comment"></i> Отзывов</span>
+                        <span class="stat-number" id="masterReviewsCount">0</span>
+                    </div>
+                    <button class="btn-chat-master" id="chatWithMasterBtn">
+                        <i class="fas fa-comment"></i> Написать мастеру
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Работы мастера -->
+            <div class="section-header" style="margin-top: 3rem;">
+                <h2 class="section-title">Работы мастера</h2>
+                <div class="accent-line"></div>
+            </div>
+            <div class="portfolio-feed" id="masterWorksList">
+                <div class="loader"></div>
+            </div>
+            
+            <!-- Отзывы -->
+            <div class="section-header" style="margin-top: 3rem;">
+                <h2 class="section-title">Отзывы</h2>
+                <div class="accent-line"></div>
+            </div>
+            <div class="reviews-grid" id="masterReviewsList">
+                <div class="loader"></div>
+            </div>
+        </div>
+        
+        <div id="notFoundMessage" style="display: none; text-align: center; padding: 3rem;">
+            <div class="card">
+                <i class="fas fa-user-slash" style="font-size: 3rem; color: var(--accent); margin-bottom: 1rem;"></i>
+                <p>Мастер не найден</p>
+                <a href="portfolio.html" class="btn btn-primary" style="margin-top: 1rem;">Вернуться в портфолио</a>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer class="footer">
+    <div class="footer-text">TATTOO STUDIO — Профессиональная тату-студия</div>
+    <div class="footer-text">Москва, ул. Тверская 15 | +7 (999) 123-45-67</div>
+</footer>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+// ========== ОБЩИЕ ФУНКЦИИ ==========
+function parseJwt(token) {
+    try { return JSON.parse(atob(token)); } catch(e) { return null; }
+}
+
+function showToast(message, type) {
+    const container = document.getElementById('toastContainer');
+    const toast = document.createElement('div');
+    toast.className = `toast ${type}`;
+    toast.innerHTML = `<span>${message}</span><button class="toast-close" onclick="this.parentElement.remove()">×</button>`;
+    container.appendChild(toast);
+    setTimeout(() => toast.remove(), 3000);
+}
+
+function escapeHtml(text) {
+    if (!text) return '';
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+function getRatingStars(rating) {
+    const fullStars = Math.floor(rating);
+    let stars = '';
+    for (let i = 0; i < fullStars; i++) stars += '★';
+    for (let i = stars.length; i < 5; i++) stars += '☆';
+    return stars;
+}
+
+function isVideo(url) {
+    if (!url) return false;
+    const videoExtensions = ['.mp4', '.webm', '.mov', '.avi', '.mkv'];
+    return videoExtensions.some(ext => url.toLowerCase().includes(ext));
+}
+
+function openImageModal(imageUrl) {
+    const modal = document.createElement('div');
+    modal.className = 'modal-overlay';
+    modal.innerHTML = `<img src="${imageUrl}" class="modal-image" alt="Preview">`;
+    modal.addEventListener('click', () => modal.remove());
+    document.body.appendChild(modal);
+}
+
+function updateAuthLink() {
+    const token = localStorage.getItem('token');
+    const authLink = document.getElementById('authLink');
+    const chatLink = document.getElementById('chatLink');
+    
+    if (token) {
+        document.body.classList.add('authorized');
+        const userData = parseJwt(token);
+        if (userData && userData.role) {
+            if (userData.role === 'admin') {
+                authLink.innerHTML = '<i class="fas fa-shield-alt"></i> Админ';
+                authLink.href = 'admin-panel.html';
+            } else if (userData.role === 'master') {
+                authLink.innerHTML = '<i class="fas fa-paintbrush"></i> Мастер';
+                authLink.href = 'master-panel.html';
+            } else {
+                authLink.innerHTML = '<i class="fas fa-user"></i> Профиль';
+                authLink.href = 'profile.html';
+            }
+        }
+        if (chatLink) chatLink.style.display = 'inline-flex';
+    } else {
+        document.body.classList.remove('authorized');
+        authLink.innerHTML = '<i class="fas fa-sign-in-alt"></i> Войти';
+        authLink.href = 'login.html';
+        if (chatLink) chatLink.style.display = 'none';
+    }
+}
+
+async function updateUnreadCount() {
+    const token = localStorage.getItem('token');
+    const chatLink = document.getElementById('chatLink');
+    if (!token || !chatLink) return;
+    
+    try {
+        const response = await fetch('http://localhost/tattoo-studio/api/chat/unread.php', {
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const result = await response.json();
+        if (result.success && result.unread_count > 0) {
+            chatLink.innerHTML = `<i class="fas fa-comments"></i> Чаты <span class="notification-badge">${result.unread_count > 9 ? '9+' : result.unread_count}</span>`;
+        } else {
+            chatLink.innerHTML = '<i class="fas fa-comments"></i> Чаты';
+        }
+    } catch(e) {}
+}
+
+function initBurgerMenu() {
+    const burger = document.getElementById('burger');
+    const navMenu = document.getElementById('navMenu');
+    const overlay = document.getElementById('overlay');
+    
+    if (!burger || !navMenu) return;
+    
+    burger.addEventListener('click', () => {
+        burger.classList.toggle('active');
+        navMenu.classList.toggle('active');
+        if (overlay) overlay.classList.toggle('active');
+        document.body.style.overflow = navMenu.classList.contains('active') ? 'hidden' : '';
+    });
+    
+    if (overlay) {
+        overlay.addEventListener('click', () => {
+            burger.classList.remove('active');
+            navMenu.classList.remove('active');
+            overlay.classList.remove('active');
+            document.body.style.overflow = '';
+        });
+    }
+    
+    document.querySelectorAll('.nav-menu a').forEach(link => {
+        link.addEventListener('click', () => {
+            burger.classList.remove('active');
+            navMenu.classList.remove('active');
+            if (overlay) overlay.classList.remove('active');
+            document.body.style.overflow = '';
+        });
+    });
+}
+
+// ========== ОСНОВНАЯ ЛОГИКА ==========
+let masterId = null;
+
+function getUrlParameter(name) {
+    const urlParams = new URLSearchParams(window.location.search);
+    return urlParams.get(name);
+}
+
+async function loadMasterProfile() {
+    masterId = getUrlParameter('id');
+    console.log('Loading master profile for ID:', masterId);
+    
+    if (!masterId) {
+        console.error('No master ID provided');
+        document.getElementById('notFoundMessage').style.display = 'block';
+        return;
+    }
+    
+    try {
+        const response = await fetch(`http://localhost/tattoo-studio/api/public/masters.php?master_id=${masterId}`);
+        const result = await response.json();
+        console.log('Masters API response:', result);
+        
+        if (result.success && result.data && result.data.length > 0) {
+            const master = result.data[0];
+            document.getElementById('masterContent').style.display = 'block';
+            document.getElementById('notFoundMessage').style.display = 'none';
+            
+            document.getElementById('masterName').textContent = master.full_name;
+            document.getElementById('masterSpecialization').textContent = master.specialization || 'Мастер татуировки';
+            document.getElementById('masterRate').textContent = master.hourly_rate + ' ₽/час';
+            document.getElementById('masterBio').textContent = master.bio || 'Профессиональный мастер с большим опытом работы. Специализируется на различных стилях татуировки.';
+            
+            // Аватар
+            const avatarContainer = document.getElementById('masterAvatar');
+            if (master.avatar_url && master.avatar_url !== 'null') {
+                avatarContainer.innerHTML = `<img src="${master.avatar_url}" alt="${master.full_name}">`;
+            } else {
+                avatarContainer.innerHTML = `<span style="font-size: 2.5rem;">${master.full_name.charAt(0)}</span>`;
+            }
+            
+            // Загружаем рейтинг
+            const ratingResponse = await fetch(`http://localhost/tattoo-studio/api/public/master-ratings.php?master_id=${masterId}`);
+            const ratingResult = await ratingResponse.json();
+            console.log('Rating API response:', ratingResult);
+            
+            if (ratingResult.success && ratingResult.data) {
+                const rating = ratingResult.data.rating || 0;
+                const reviewCount = ratingResult.data.count || 0;
+                document.getElementById('masterAvgRating').innerHTML = `${getRatingStars(rating)} ${rating.toFixed(1)}`;
+                document.getElementById('masterReviewsCount').textContent = reviewCount;
+                document.getElementById('masterRating').innerHTML = `${getRatingStars(rating)} ${rating.toFixed(1)} (${reviewCount} отзывов)`;
+            } else {
+                document.getElementById('masterAvgRating').innerHTML = '☆ Нет отзывов';
+                document.getElementById('masterReviewsCount').textContent = '0';
+                document.getElementById('masterRating').innerHTML = '☆ Нет отзывов';
+            }
+            
+            // Загружаем работы мастера
+            await loadMasterWorks(masterId);
+            await loadMasterReviews(masterId);
+        } else {
+            console.error('Master not found:', result);
+            document.getElementById('notFoundMessage').style.display = 'block';
+        }
+    } catch(e) {
+        console.error('Error loading master profile:', e);
+        document.getElementById('notFoundMessage').style.display = 'block';
+    }
+}
+
+async function loadMasterWorks(masterId) {
+    const container = document.getElementById('masterWorksList');
+    container.innerHTML = '<div class="loader"></div>';
+    
+    try {
+        const response = await fetch(`http://localhost/tattoo-studio/api/public/portfolio.php?master_id=${masterId}`);
+        const result = await response.json();
+        console.log('Portfolio works response:', result);
+        
+        if (result.success && result.data && result.data.length > 0) {
+            document.getElementById('masterWorksCount').textContent = result.data.length;
+            container.innerHTML = result.data.map(item => {
+                const isVideoFile = isVideo(item.image_url) || item.file_type === 'video';
+                let imageUrl = item.image_url || '';
+                if (imageUrl && !imageUrl.startsWith('http')) {
+                    imageUrl = 'http://localhost/tattoo-studio' + imageUrl;
+                }
+                return `
+                    <div class="portfolio-post">
+                        ${isVideoFile ? 
+                            `<video class="post-media" controls src="${imageUrl}"></video>` :
+                            `<img class="post-media" src="${imageUrl}" alt="${item.description || 'Татуировка'}" onclick="openImageModal('${imageUrl}')">`
+                        }
+                        ${item.description ? `<div class="post-description">${escapeHtml(item.description)}</div>` : ''}
+                        <div class="post-tags">
+                            <span class="tag">${escapeHtml(item.style_name)}</span>
+                            <span class="tag">${escapeHtml(item.body_part_name)}</span>
+                            ${item.size_sq_cm ? `<span class="tag">${item.size_sq_cm} см²</span>` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        } else {
+            container.innerHTML = '<div class="empty-state">У мастера пока нет работ в портфолио</div>';
+        }
+    } catch(e) {
+        console.error(e);
+        container.innerHTML = '<div class="empty-state">Ошибка загрузки работ</div>';
+    }
+}
+
+async function loadMasterReviews(masterId) {
+    const container = document.getElementById('masterReviewsList');
+    container.innerHTML = '<div class="loader"></div>';
+    
+    try {
+        const response = await fetch(`http://localhost/tattoo-studio/api/public/reviews.php?master_id=${masterId}`);
+        const result = await response.json();
+        console.log('Reviews response:', result);
+        
+        if (result.success && result.data && result.data.length > 0) {
+            container.innerHTML = result.data.map(review => {
+                let stars = getRatingStars(review.rating);
+                return `
+                    <div class="review-card">
+                        <div class="review-header">
+                            <span class="review-client">${escapeHtml(review.client_name)}</span>
+                            <span class="review-rating">${stars}</span>
+                        </div>
+                        <div class="review-text">${escapeHtml(review.comment)}</div>
+                        <div class="review-footer">
+                            <span>${escapeHtml(review.style_name)}</span>
+                            <span>${new Date(review.created_at).toLocaleDateString()}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        } else {
+            container.innerHTML = '<div class="empty-state">Нет отзывов</div>';
+        }
+    } catch(e) {
+        console.error(e);
+        container.innerHTML = '<div class="empty-state">Ошибка загрузки отзывов</div>';
+    }
+}
+
+async function startChatWithMaster() {
+    const token = localStorage.getItem('token');
+    if (!token) {
+        showToast('Войдите в аккаунт', 'error');
+        setTimeout(() => window.location.href = 'login.html', 1500);
+        return;
+    }
+    
+    try {
+        const response = await fetch('http://localhost/tattoo-studio/api/chat/create-chat.php', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify({ other_user_id: parseInt(masterId) })
+        });
+        
+        const result = await response.json();
+        
+        if (result.success && result.chat_id) {
+            window.location.href = `chat.html?chat_id=${result.chat_id}`;
+        } else {
+            showToast(result.error || 'Ошибка создания чата', 'error');
+        }
+    } catch(e) {
+        console.error('Error:', e);
+        showToast('Ошибка соединения', 'error');
+    }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    initBurgerMenu();
+    updateAuthLink();
+    loadMasterProfile();
+    
+    document.getElementById('chatWithMasterBtn')?.addEventListener('click', startChatWithMaster);
+    
+    if (localStorage.getItem('token')) {
+        updateUnreadCount();
+        setInterval(() => updateUnreadCount(), 10000);
+    }
+});
+</script>
+</body>
+</html>

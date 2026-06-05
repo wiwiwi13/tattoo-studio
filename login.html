@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Вход и регистрация | TATTOO STUDIO</title>
+    <meta name="description" content="Войдите в личный кабинет или зарегистрируйтесь в тату-студии TATTOO STUDIO">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-dark: #0a0a0a;
+            --bg-card: #111111;
+            --bg-elevated: #1a1a1a;
+            --accent: #E65100;
+            --accent-hover: #FF6D00;
+            --accent-glow: rgba(230, 81, 0, 0.25);
+            --text-primary: #FFFFFF;
+            --text-secondary: #B0B0B0;
+            --text-muted: #6B6B6B;
+            --border: #222222;
+            --success: #00C853;
+            --error: #D32F2F;
+            --transition: all 0.3s ease;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ===== НАВБАР ===== */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            padding: 1.5rem 2rem;
+            transition: var(--transition);
+        }
+
+        .navbar.scrolled {
+            padding: 0.8rem 2rem;
+            background: rgba(10, 10, 10, 0.95);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        .nav-menu {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 2rem;
+            list-style: none;
+            background: rgba(20, 20, 20, 0.8);
+            backdrop-filter: blur(12px);
+            padding: 0.8rem 2rem;
+            border-radius: 60px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            transition: var(--transition);
+        }
+
+        .navbar.scrolled .nav-menu {
+            background: rgba(10, 10, 10, 0.95);
+            padding: 0.6rem 1.8rem;
+        }
+
+        .nav-menu li a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.9rem;
+            transition: var(--transition);
+            padding: 0.5rem 0;
+            position: relative;
+        }
+
+        .nav-menu li a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--accent);
+            transition: width 0.3s ease;
+        }
+
+        .nav-menu li a:hover::after,
+        .nav-menu li a.active::after {
+            width: 100%;
+        }
+
+        .nav-menu li a:hover,
+        .nav-menu li a.active {
+            color: var(--accent);
+        }
+
+        .nav-logo {
+            position: absolute;
+            left: 0;
+            font-size: 1.4rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #fff 0%, var(--accent) 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-decoration: none;
+        }
+
+        .nav-right {
+            position: absolute;
+            right: 0;
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .nav-icon {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            width: 38px;
+            height: 38px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition);
+            color: var(--text-secondary);
+            text-decoration: none;
+        }
+
+        .nav-icon:hover {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: white;
+        }
+
+        .burger {
+            display: none;
+            flex-direction: column;
+            cursor: pointer;
+            background: none;
+            border: none;
+            padding: 0.5rem;
+            z-index: 1001;
+        }
+
+        .burger span {
+            width: 24px;
+            height: 2px;
+            background: var(--text-primary);
+            margin: 3px 0;
+            transition: 0.3s;
+            border-radius: 2px;
+        }
+
+        @media (max-width: 768px) {
+            .navbar { padding: 1rem; }
+            .nav-logo { position: relative; font-size: 1.2rem; }
+            .nav-container { justify-content: space-between; }
+            .nav-menu {
+                position: fixed;
+                top: 0;
+                right: -100%;
+                width: 280px;
+                height: 100vh;
+                flex-direction: column;
+                justify-content: flex-start;
+                padding: 5rem 1.5rem 2rem;
+                gap: 1.5rem;
+                border-radius: 0;
+                background: #0a0a0a;
+                transition: right 0.3s ease;
+                align-items: flex-start;
+            }
+            .nav-menu.active { right: 0; }
+            .burger { display: flex; }
+            .burger.active span:nth-child(1) { transform: rotate(45deg) translate(5px, 5px); }
+            .burger.active span:nth-child(2) { opacity: 0; }
+            .burger.active span:nth-child(3) { transform: rotate(-45deg) translate(7px, -6px); }
+            .nav-right { position: static; }
+        }
+
+        /* Контент */
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            padding: 9rem 1.5rem 4rem;
+            flex: 1;
+        }
+
+        /* Карточка формы */
+        .auth-card {
+            background: var(--bg-elevated);
+            border-radius: 24px;
+            padding: 2rem;
+            border: 1px solid var(--border);
+            transition: var(--transition);
+        }
+
+        .auth-card:hover {
+            border-color: rgba(230, 81, 0, 0.3);
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 0.5rem;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 0.8rem;
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            border-radius: 12px;
+        }
+
+        .tab-btn:hover {
+            color: var(--accent);
+        }
+
+        .tab-btn.active {
+            color: var(--accent);
+            background: rgba(230, 81, 0, 0.1);
+        }
+
+        /* Формы */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-label .required {
+            color: var(--accent);
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 1rem;
+            color: var(--text-muted);
+            font-size: 1rem;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 1rem 1rem 1rem 2.8rem;
+            background: var(--bg-dark);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            color: var(--text-primary);
+            font-size: 0.95rem;
+            transition: var(--transition);
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+
+        .form-input.error {
+            border-color: var(--error);
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 1rem;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        .toggle-password:hover {
+            color: var(--accent);
+        }
+
+        /* Кнопки */
+        .btn-primary {
+            width: 100%;
+            padding: 1rem;
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 14px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-top: 0.5rem;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px var(--accent-glow);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Сообщения */
+        .message {
+            margin-top: 1rem;
+            padding: 0.8rem;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .message.success {
+            background: rgba(0, 200, 83, 0.1);
+            border: 1px solid var(--success);
+            color: var(--success);
+        }
+
+        .message.error {
+            background: rgba(211, 47, 47, 0.1);
+            border: 1px solid var(--error);
+            color: var(--error);
+        }
+
+        .message.info {
+            background: rgba(33, 150, 243, 0.1);
+            border: 1px solid #2196F3;
+            color: #2196F3;
+        }
+
+        /* Преимущества */
+        .benefits {
+            margin-top: 2rem;
+            text-align: center;
+        }
+
+        .benefits-title {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .benefits-grid {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .benefit-item {
+            text-align: center;
+        }
+
+        .benefit-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(230, 81, 0, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 0.5rem;
+            color: var(--accent);
+        }
+
+        .benefit-text {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+
+        /* Футер */
+        .footer {
+            background: var(--bg-elevated);
+            border-top: 1px solid var(--border);
+            padding: 2rem 2rem 1rem;
+            margin-top: auto;
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+        }
+
+        .footer-logo {
+            font-size: 1.3rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #fff, var(--accent));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .footer-links h4 {
+            margin-bottom: 0.8rem;
+            font-size: 0.85rem;
+        }
+
+        .footer-links a {
+            display: block;
+            color: var(--text-secondary);
+            text-decoration: none;
+            margin-bottom: 0.4rem;
+            font-size: 0.75rem;
+            transition: var(--transition);
+        }
+
+        .footer-links a:hover {
+            color: var(--accent);
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 1.5rem;
+            margin-top: 1.5rem;
+            border-top: 1px solid var(--border);
+            color: var(--text-muted);
+            font-size: 0.7rem;
+        }
+
+        /* Анимации */
+        .fade-up {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.6s ease;
+        }
+
+        .fade-up.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .toast-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1100;
+        }
+
+        .toast {
+            background: var(--bg-elevated);
+            border-left: 3px solid var(--accent);
+            border-radius: 8px;
+            padding: 0.8rem 1.2rem;
+            margin-top: 0.5rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            animation: slideIn 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            font-size: 0.85rem;
+        }
+
+        .toast.success { border-left-color: var(--success); }
+        .toast.error { border-left-color: var(--error); }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .scroll-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 42px;
+            height: 42px;
+            background: var(--accent);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            opacity: 0;
+            visibility: hidden;
+            transition: var(--transition);
+            z-index: 99;
+            border: none;
+            color: white;
+        }
+
+        .scroll-top.active {
+            opacity: 1;
+            visibility: visible;
+        }
+    </style>
+</head>
+<body>
+
+<!-- НАВБАР -->
+<nav class="navbar" id="navbar">
+    <div class="nav-container">
+        <a href="index.html" class="nav-logo">TATTOO</a>
+        <ul class="nav-menu" id="navMenu">
+            <li><a href="index.html">Главная</a></li>
+            <li><a href="portfolio.html">Портфолио</a></li>
+            <li><a href="calculator.html">Калькулятор</a></li>
+            <li><a href="booking.html">Запись</a></li>
+            <li><a href="chat.html">Чаты</a></li>
+        </ul>
+        <div class="nav-right">
+            <a href="login.html" class="nav-icon" id="authLink"><i class="fas fa-user"></i></a>
+            <div class="burger" id="burger"><span></span><span></span><span></span></div>
+        </div>
+    </div>
+</nav>
+
+<!-- ОСНОВНОЙ КОНТЕНТ -->
+<main>
+    <div class="container">
+        <div class="auth-card fade-up">
+            <div class="tabs">
+                <button class="tab-btn active" id="loginTab">Вход</button>
+                <button class="tab-btn" id="registerTab">Регистрация</button>
+            </div>
+
+            <!-- Форма входа -->
+            <form id="loginForm">
+                <div class="form-group">
+                    <label class="form-label">Электронная почта <span class="required">*</span></label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-envelope input-icon"></i>
+                        <input type="email" class="form-input" id="loginEmail" placeholder="your@email.com" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Пароль <span class="required">*</span></label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-lock input-icon"></i>
+                        <input type="password" class="form-input" id="loginPassword" placeholder="Введите пароль" required>
+                        <button type="button" class="toggle-password" data-target="loginPassword">
+                            <i class="far fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                <button type="submit" class="btn-primary">Войти в аккаунт</button>
+                <div id="loginMessage" class="message" style="display: none;"></div>
+            </form>
+
+            <!-- Форма регистрации -->
+            <form id="registerForm" style="display: none;">
+                <div class="form-group">
+                    <label class="form-label">Полное имя <span class="required">*</span></label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-user input-icon"></i>
+                        <input type="text" class="form-input" id="regName" placeholder="Иван Иванов" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Электронная почта <span class="required">*</span></label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-envelope input-icon"></i>
+                        <input type="email" class="form-input" id="regEmail" placeholder="your@email.com" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Номер телефона</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-phone input-icon"></i>
+                        <input type="tel" class="form-input" id="regPhone" placeholder="+7 (999) 123-45-67">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Пароль <span class="required">*</span></label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-lock input-icon"></i>
+                        <input type="password" class="form-input" id="regPassword" placeholder="Минимум 6 символов" required>
+                        <button type="button" class="toggle-password" data-target="regPassword">
+                            <i class="far fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Подтверждение пароля <span class="required">*</span></label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-check-circle input-icon"></i>
+                        <input type="password" class="form-input" id="regConfirmPassword" placeholder="Повторите пароль" required>
+                        <button type="button" class="toggle-password" data-target="regConfirmPassword">
+                            <i class="far fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                <button type="submit" class="btn-primary">Создать аккаунт</button>
+                <div id="registerMessage" class="message" style="display: none;"></div>
+            </form>
+
+            <!-- Преимущества -->
+            <div class="benefits">
+                <div class="benefits-title">Почему стоит зарегистрироваться?</div>
+                <div class="benefits-grid">
+                    <div class="benefit-item">
+                        <div class="benefit-icon"><i class="fas fa-calendar-check"></i></div>
+                        <div class="benefit-text">Онлайн-запись</div>
+                    </div>
+                    <div class="benefit-item">
+                        <div class="benefit-icon"><i class="fas fa-heart"></i></div>
+                        <div class="benefit-text">Избранное</div>
+                    </div>
+                    <div class="benefit-item">
+                        <div class="benefit-icon"><i class="fas fa-star"></i></div>
+                        <div class="benefit-text">Бонусная программа</div>
+                    </div>
+                    <div class="benefit-item">
+                        <div class="benefit-icon"><i class="fas fa-comments"></i></div>
+                        <div class="benefit-text">Чат с мастером</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<!-- ФУТЕР -->
+<footer class="footer">
+    <div class="footer-content">
+        <div>
+            <div class="footer-logo">TATTOO STUDIO</div>
+            <p style="color: var(--text-secondary); margin-top: 0.3rem; font-size: 0.75rem;">Премиальная тату-студия</p>
+        </div>
+        <div class="footer-links">
+            <h4>Навигация</h4>
+            <a href="index.html">Главная</a>
+            <a href="portfolio.html">Портфолио</a>
+            <a href="calculator.html">Калькулятор</a>
+            <a href="booking.html">Запись</a>
+        </div>
+        <div class="footer-links">
+            <h4>Контакты</h4>
+            <a href="#">Москва, ул. Тверская 15</a>
+            <a href="tel:+79991234567">+7 (999) 123-45-67</a>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <p>© 2024 TATTOO STUDIO. Все права защищены.</p>
+    </div>
+</footer>
+
+<button class="scroll-top" id="scrollTopBtn"><i class="fas fa-arrow-up"></i></button>
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+// ==================== ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ ====================
+let currentTab = 'login';
+
+// ==================== ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ====================
+function showToast(message, type) {
+    const container = document.getElementById('toastContainer');
+    const toast = document.createElement('div');
+    toast.className = `toast ${type}`;
+    toast.innerHTML = `<span>${message}</span><button class="toast-close" onclick="this.parentElement.remove()" style="background:none; border:none; color:var(--text-muted); cursor:pointer;">×</button>`;
+    container.appendChild(toast);
+    setTimeout(() => toast.remove(), 4000);
+}
+
+function showMessage(element, message, type) {
+    const msgDiv = document.getElementById(element);
+    msgDiv.innerHTML = `<i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'}"></i> ${message}`;
+    msgDiv.className = `message ${type}`;
+    msgDiv.style.display = 'flex';
+    
+    setTimeout(() => {
+        msgDiv.style.display = 'none';
+    }, 5000);
+}
+
+function clearMessage(element) {
+    const msgDiv = document.getElementById(element);
+    msgDiv.style.display = 'none';
+    msgDiv.innerHTML = '';
+}
+
+// ==================== ПЕРЕКЛЮЧЕНИЕ ВКЛАДОК ====================
+function switchTab(tab) {
+    currentTab = tab;
+    const loginForm = document.getElementById('loginForm');
+    const registerForm = document.getElementById('registerForm');
+    const loginTab = document.getElementById('loginTab');
+    const registerTab = document.getElementById('registerTab');
+    
+    if (tab === 'login') {
+        loginForm.style.display = 'block';
+        registerForm.style.display = 'none';
+        loginTab.classList.add('active');
+        registerTab.classList.remove('active');
+        clearMessage('loginMessage');
+    } else {
+        loginForm.style.display = 'none';
+        registerForm.style.display = 'block';
+        registerTab.classList.add('active');
+        loginTab.classList.remove('active');
+        clearMessage('registerMessage');
+    }
+}
+
+// ==================== ВАЛИДАЦИЯ ====================
+function validateEmail(email) {
+    const re = /^[^\s@]+@([^\s@]+\.)+[^\s@]+$/;
+    return re.test(email);
+}
+
+function validatePhone(phone) {
+    if (!phone) return true;
+    const re = /^[\+\d\s\-\(\)]{10,20}$/;
+    return re.test(phone);
+}
+
+function validatePassword(password) {
+    return password.length >= 6;
+}
+
+// ==================== ЛОГИН ====================
+async function handleLogin(e) {
+    e.preventDefault();
+    
+    const email = document.getElementById('loginEmail').value.trim();
+    const password = document.getElementById('loginPassword').value;
+    
+    if (!email || !password) {
+        showMessage('loginMessage', 'Заполните все поля', 'error');
+        return;
+    }
+    
+    if (!validateEmail(email)) {
+        showMessage('loginMessage', 'Введите корректный email', 'error');
+        return;
+    }
+    
+    const submitBtn = document.querySelector('#loginForm .btn-primary');
+    const originalText = submitBtn.textContent;
+    submitBtn.textContent = 'Вход...';
+    submitBtn.disabled = true;
+    
+    try {
+        const response = await fetch('http://localhost/tattoo-studio/api/login.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password })
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            localStorage.setItem('token', result.token);
+            showMessage('loginMessage', 'Вход выполнен! Перенаправление...', 'success');
+            updateAuthLink();
+            
+            setTimeout(() => {
+                const role = result.user.role;
+                if (role === 'admin') {
+                    window.location.href = 'admin-panel.html';
+                } else if (role === 'master') {
+                    window.location.href = 'master-panel.html';
+                } else {
+                    window.location.href = 'index.html';
+                }
+            }, 1500);
+        } else {
+            showMessage('loginMessage', result.error || 'Ошибка входа', 'error');
+        }
+    } catch (error) {
+        console.error('Login error:', error);
+        showMessage('loginMessage', 'Ошибка соединения с сервером', 'error');
+    } finally {
+        submitBtn.textContent = originalText;
+        submitBtn.disabled = false;
+    }
+}
+
+// ==================== РЕГИСТРАЦИЯ ====================
+async function handleRegister(e) {
+    e.preventDefault();
+    
+    const name = document.getElementById('regName').value.trim();
+    const email = document.getElementById('regEmail').value.trim();
+    const phone = document.getElementById('regPhone').value.trim();
+    const password = document.getElementById('regPassword').value;
+    const confirmPassword = document.getElementById('regConfirmPassword').value;
+    
+    if (!name || !email || !password) {
+        showMessage('registerMessage', 'Заполните все обязательные поля', 'error');
+        return;
+    }
+    
+    if (!validateEmail(email)) {
+        showMessage('registerMessage', 'Введите корректный email', 'error');
+        return;
+    }
+    
+    if (phone && !validatePhone(phone)) {
+        showMessage('registerMessage', 'Введите корректный номер телефона', 'error');
+        return;
+    }
+    
+    if (!validatePassword(password)) {
+        showMessage('registerMessage', 'Пароль должен быть не менее 6 символов', 'error');
+        return;
+    }
+    
+    if (password !== confirmPassword) {
+        showMessage('registerMessage', 'Пароли не совпадают', 'error');
+        return;
+    }
+    
+    const submitBtn = document.querySelector('#registerForm .btn-primary');
+    const originalText = submitBtn.textContent;
+    submitBtn.textContent = 'Регистрация...';
+    submitBtn.disabled = true;
+    
+    try {
+        const response = await fetch('http://localhost/tattoo-studio/api/register.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                full_name: name,
+                email: email,
+                phone: phone || null,
+                password: password,
+                role: 'client'
+            })
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            showMessage('registerMessage', 'Регистрация успешна! Теперь войдите.', 'success');
+            
+            // Очищаем форму
+            document.getElementById('regName').value = '';
+            document.getElementById('regEmail').value = '';
+            document.getElementById('regPhone').value = '';
+            document.getElementById('regPassword').value = '';
+            document.getElementById('regConfirmPassword').value = '';
+            
+            // Переключаемся на форму входа
+            setTimeout(() => {
+                switchTab('login');
+                document.getElementById('loginEmail').value = email;
+                document.getElementById('loginPassword').value = '';
+                showToast('Аккаунт создан! Войдите', 'success');
+            }, 2000);
+        } else {
+            showMessage('registerMessage', result.error || 'Ошибка регистрации', 'error');
+        }
+    } catch (error) {
+        console.error('Register error:', error);
+        showMessage('registerMessage', 'Ошибка соединения с сервером', 'error');
+    } finally {
+        submitBtn.textContent = originalText;
+        submitBtn.disabled = false;
+    }
+}
+
+// ==================== ПОКАЗ/СКРЫТИЕ ПАРОЛЯ ====================
+function setupPasswordToggles() {
+    document.querySelectorAll('.toggle-password').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const targetId = btn.dataset.target;
+            const input = document.getElementById(targetId);
+            const icon = btn.querySelector('i');
+            
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            } else {
+                input.type = 'password';
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            }
+        });
+    });
+}
+
+// ==================== UI ФУНКЦИИ ====================
+function updateAuthLink() {
+    const token = localStorage.getItem('token');
+    const authLink = document.getElementById('authLink');
+    
+    if (token) {
+        document.body.classList.add('authorized');
+        try {
+            const userData = JSON.parse(atob(token));
+            if (userData.role === 'admin') {
+                authLink.innerHTML = '<i class="fas fa-crown"></i>';
+                authLink.href = 'admin-panel.html';
+            } else if (userData.role === 'master') {
+                authLink.innerHTML = '<i class="fas fa-brush"></i>';
+                authLink.href = 'master-panel.html';
+            } else {
+                authLink.innerHTML = '<i class="fas fa-user"></i>';
+                authLink.href = 'profile.html';
+            }
+        } catch(e) {
+            authLink.innerHTML = '<i class="fas fa-user"></i>';
+            authLink.href = 'login.html';
+        }
+    } else {
+        document.body.classList.remove('authorized');
+        authLink.innerHTML = '<i class="fas fa-user"></i>';
+        authLink.href = 'login.html';
+    }
+}
+
+function handleNavbarScroll() {
+    const navbar = document.getElementById('navbar');
+    if (window.scrollY > 50) navbar.classList.add('scrolled');
+    else navbar.classList.remove('scrolled');
+}
+
+function handleScrollTop() {
+    const btn = document.getElementById('scrollTopBtn');
+    if (window.scrollY > 300) btn.classList.add('active');
+    else btn.classList.remove('active');
+}
+
+function initBurgerMenu() {
+    const burger = document.getElementById('burger');
+    const navMenu = document.getElementById('navMenu');
+    if (burger) {
+        burger.addEventListener('click', () => {
+            burger.classList.toggle('active');
+            navMenu.classList.toggle('active');
+            document.body.style.overflow = navMenu.classList.contains('active') ? 'hidden' : '';
+        });
+    }
+    document.querySelectorAll('.nav-menu a').forEach(link => {
+        link.addEventListener('click', () => {
+            burger?.classList.remove('active');
+            navMenu?.classList.remove('active');
+            document.body.style.overflow = '';
+        });
+    });
+}
+
+function checkFadeUp() {
+    document.querySelectorAll('.fade-up').forEach(el => {
+        const rect = el.getBoundingClientRect();
+        if (rect.top < window.innerHeight - 100) el.classList.add('visible');
+    });
+}
+
+// ==================== ПРОВЕРКА АВТОРИЗАЦИИ ====================
+function checkAlreadyLoggedIn() {
+    const token = localStorage.getItem('token');
+    if (token) {
+        try {
+            const userData = JSON.parse(atob(token));
+            if (userData.role === 'admin') {
+                window.location.href = 'admin-panel.html';
+            } else if (userData.role === 'master') {
+                window.location.href = 'master-panel.html';
+            } else {
+                window.location.href = 'index.html';
+            }
+        } catch(e) {}
+    }
+}
+
+// ==================== ИНИЦИАЛИЗАЦИЯ ====================
+document.addEventListener('DOMContentLoaded', () => {
+    checkAlreadyLoggedIn();
+    
+    document.getElementById('loginTab').addEventListener('click', () => switchTab('login'));
+    document.getElementById('registerTab').addEventListener('click', () => switchTab('register'));
+    document.getElementById('loginForm').addEventListener('submit', handleLogin);
+    document.getElementById('registerForm').addEventListener('submit', handleRegister);
+    
+    setupPasswordToggles();
+    updateAuthLink();
+    initBurgerMenu();
+    
+    document.getElementById('scrollTopBtn')?.addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    
+    window.addEventListener('scroll', () => {
+        handleNavbarScroll();
+        handleScrollTop();
+        checkFadeUp();
+    });
+    
+    checkFadeUp();
+    
+    // Анимация для формы
+    const authCard = document.querySelector('.auth-card');
+    if (authCard) authCard.classList.add('visible');
+});
+
+// Подсветка активного пункта меню
+function setActiveNavItem() {
+    const currentPage = window.location.pathname.split('/').pop();
+    const navLinks = document.querySelectorAll('.nav-menu a');
+    navLinks.forEach(link => {
+        const href = link.getAttribute('href');
+        if (href === currentPage || (currentPage === '' && href === 'index.html')) {
+            link.classList.add('active');
+        } else {
+            link.classList.remove('active');
+        }
+    });
+}
+
+setActiveNavItem();
+</script>
+</body>
+</html>

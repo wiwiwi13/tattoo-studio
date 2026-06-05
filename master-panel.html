@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Панель мастера | TATTOO STUDIO</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        .export-buttons { display: flex; gap: 0.5rem; margin-top: 1rem; }
+        .btn-export-pdf { background: #dc3545; color: white; border: none; padding: 0.5rem 1rem; border-radius: 8px; cursor: pointer; font-size: 0.8rem; transition: var(--transition); flex: 1; }
+        .btn-export-pdf:hover { background: #c82333; transform: translateY(-2px); }
+        .btn-export-excel { background: #28a745; color: white; border: none; padding: 0.5rem 1rem; border-radius: 8px; cursor: pointer; font-size: 0.8rem; transition: var(--transition); flex: 1; }
+        .btn-export-excel:hover { background: #218838; transform: translateY(-2px); }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --bg-dark: #0a0a0a; --bg-card: #111111; --bg-elevated: #1a1a1a;
+            --accent: #E65100; --accent-hover: #FF6D00; --accent-glow: rgba(230, 81, 0, 0.25);
+            --text-primary: #FFFFFF; --text-secondary: #B0B0B0; --text-muted: #6B6B6B;
+            --border: #222222; --success: #00C853; --error: #D32F2F; --warning: #FFC107; --info: #2196F3;
+            --transition: all 0.3s ease;
+        }
+        body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg-dark); color: var(--text-primary); line-height: 1.6; overflow-x: hidden; }
+        .navbar { position: fixed; top: 0; left: 0; right: 0; z-index: 1000; padding: 1.5rem 2rem; transition: var(--transition); }
+        .navbar.scrolled { padding: 0.8rem 2rem; background: rgba(10, 10, 10, 0.95); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(255, 255, 255, 0.05); }
+        .nav-container { max-width: 1200px; margin: 0 auto; display: flex; justify-content: center; align-items: center; position: relative; }
+        .nav-menu { display: flex; align-items: center; justify-content: center; gap: 2rem; list-style: none; background: rgba(20, 20, 20, 0.8); backdrop-filter: blur(12px); padding: 0.8rem 2rem; border-radius: 60px; border: 1px solid rgba(255, 255, 255, 0.08); transition: var(--transition); }
+        .navbar.scrolled .nav-menu { background: rgba(10, 10, 10, 0.95); padding: 0.6rem 1.8rem; }
+        .nav-menu li a { color: var(--text-secondary); text-decoration: none; font-weight: 500; font-size: 0.9rem; transition: var(--transition); padding: 0.5rem 0; position: relative; }
+        .nav-menu li a::after { content: ''; position: absolute; bottom: 0; left: 0; width: 0; height: 2px; background: var(--accent); transition: width 0.3s ease; }
+        .nav-menu li a:hover::after, .nav-menu li a.active::after { width: 100%; }
+        .nav-menu li a:hover, .nav-menu li a.active { color: var(--accent); }
+        .nav-logo { position: absolute; left: 0; font-size: 1.4rem; font-weight: 700; background: linear-gradient(135deg, #fff 0%, var(--accent) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; text-decoration: none; }
+        .nav-right { position: absolute; right: 0; display: flex; gap: 1rem; align-items: center; }
+        .nav-icon { background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 50%; width: 38px; height: 38px; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: var(--transition); color: var(--text-secondary); text-decoration: none; position: relative; }
+        .nav-icon:hover { background: var(--accent); border-color: var(--accent); color: white; }
+        .notification-badge { position: absolute; top: -5px; right: -5px; background: var(--error); color: white; font-size: 0.6rem; padding: 0.15rem 0.4rem; border-radius: 50%; display: none; }
+        .burger { display: none; flex-direction: column; cursor: pointer; background: none; border: none; padding: 0.5rem; z-index: 1001; }
+        .burger span { width: 24px; height: 2px; background: var(--text-primary); margin: 3px 0; transition: 0.3s; border-radius: 2px; }
+        @media (max-width: 768px) {
+            .navbar { padding: 1rem; }
+            .nav-logo { position: relative; font-size: 1.2rem; }
+            .nav-container { justify-content: space-between; }
+            .nav-menu { position: fixed; top: 0; right: -100%; width: 280px; height: 100vh; flex-direction: column; justify-content: flex-start; padding: 5rem 1.5rem 2rem; gap: 1.5rem; border-radius: 0; background: #0a0a0a; transition: right 0.3s ease; align-items: flex-start; }
+            .nav-menu.active { right: 0; }
+            .burger { display: flex; }
+            .burger.active span:nth-child(1) { transform: rotate(45deg) translate(5px, 5px); }
+            .burger.active span:nth-child(2) { opacity: 0; }
+            .burger.active span:nth-child(3) { transform: rotate(-45deg) translate(7px, -6px); }
+            .nav-right { position: static; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .finance-cards { grid-template-columns: 1fr; }
+        }
+        .container { max-width: 1400px; margin: 0 auto; padding: 7rem 2rem 4rem; }
+        .section-header { text-align: center; margin-bottom: 2rem; }
+        .section-title { font-size: 2rem; font-weight: 700; margin-bottom: 0.5rem; }
+        .accent-line { width: 60px; height: 3px; background: var(--accent); margin: 0.5rem auto 0; }
+        .profile-header { display: flex; align-items: center; gap: 2rem; padding: 1.5rem; background: var(--bg-elevated); border-radius: 20px; border: 1px solid var(--border); margin-bottom: 2rem; flex-wrap: wrap; }
+        .avatar-section { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; }
+        .avatar-container { position: relative; width: 100px; height: 100px; cursor: pointer; }
+        .profile-avatar { width: 100%; height: 100%; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--accent-hover)); display: flex; align-items: center; justify-content: center; font-size: 2.5rem; font-weight: bold; object-fit: cover; transition: var(--transition); color: white; }
+        .avatar-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border-radius: 50%; background: rgba(0, 0, 0, 0.7); display: flex; align-items: center; justify-content: center; opacity: 0; transition: var(--transition); cursor: pointer; }
+        .avatar-container:hover .avatar-overlay { opacity: 1; }
+        .avatar-overlay span { font-size: 1.5rem; color: white; }
+        #avatarInput { display: none; }
+        .btn-small { padding: 0.3rem 0.8rem; font-size: 0.7rem; border-radius: 20px; background: transparent; border: 1px solid var(--border); color: var(--text-secondary); cursor: pointer; transition: var(--transition); }
+        .btn-small:hover { border-color: var(--error); color: var(--error); }
+        .profile-info { flex: 1; }
+        .profile-name { font-size: 1.5rem; font-weight: 700; margin-bottom: 0.3rem; }
+        .profile-email, .profile-phone { color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 0.2rem; }
+        .profile-stats { display: flex; gap: 1rem; margin-top: 0.5rem; flex-wrap: wrap; }
+        .stat-badge { background: var(--bg-dark); padding: 0.3rem 0.8rem; border-radius: 20px; font-size: 0.75rem; color: var(--accent); }
+        .status-toggle { display: flex; align-items: center; gap: 0.5rem; padding: 0.3rem 0.8rem; background: var(--bg-dark); border-radius: 30px; cursor: pointer; }
+        .status-dot { width: 10px; height: 10px; border-radius: 50%; }
+        .status-dot.active { background: var(--success); box-shadow: 0 0 5px var(--success); }
+        .status-dot.inactive { background: var(--error); }
+        .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 2rem; }
+        .stat-card { background: var(--bg-elevated); border-radius: 16px; padding: 1.2rem; text-align: center; border: 1px solid var(--border); transition: var(--transition); }
+        .stat-card:hover { border-color: var(--accent); transform: translateY(-3px); }
+        .stat-value { font-size: 1.8rem; font-weight: 700; color: var(--accent); }
+        .stat-label { font-size: 0.7rem; color: var(--text-muted); margin-top: 0.3rem; }
+        .finance-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 2rem; }
+        .finance-card { background: var(--bg-elevated); border-radius: 16px; padding: 1rem; text-align: center; border: 1px solid var(--border); }
+        .finance-value { font-size: 1.5rem; font-weight: 700; color: var(--accent); }
+        .finance-label { font-size: 0.7rem; color: var(--text-muted); }
+        .chart-container { background: var(--bg-elevated); border-radius: 16px; padding: 1.5rem; margin-bottom: 2rem; border: 1px solid var(--border); }
+        .chart-title { font-size: 0.9rem; font-weight: 600; margin-bottom: 1rem; color: var(--text-secondary); }
+        canvas { max-height: 300px; }
+        .tabs-container { margin-bottom: 2rem; }
+        .tabs { display: flex; gap: 0.5rem; border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; flex-wrap: wrap; }
+        .tab { padding: 0.6rem 1.2rem; background: none; border: none; color: var(--text-secondary); cursor: pointer; transition: var(--transition); border-radius: 8px; font-size: 0.85rem; }
+        .tab:hover { color: var(--accent); }
+        .tab.active { color: var(--accent); background: rgba(230, 81, 0, 0.1); }
+        .schedule-grid { display: flex; flex-direction: column; gap: 1rem; }
+        .schedule-day { background: var(--bg-elevated); border-radius: 16px; padding: 1rem; border: 1px solid var(--border); }
+        .schedule-day-header { font-weight: 600; margin-bottom: 0.8rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--border); color: var(--accent); }
+        .schedule-slots { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+        .schedule-slot { padding: 0.4rem 0.8rem; background: var(--bg-dark); border-radius: 20px; font-size: 0.75rem; border: 1px solid var(--border); }
+        .schedule-slot.booked { border-color: var(--error); color: var(--error); }
+        .bookings-list { display: flex; flex-direction: column; gap: 1rem; }
+        .booking-card { background: var(--bg-elevated); border-radius: 16px; padding: 1rem; border: 1px solid var(--border); transition: var(--transition); }
+        .booking-card:hover { border-color: var(--accent); }
+        .booking-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.8rem; flex-wrap: wrap; gap: 0.5rem; }
+        .booking-date { font-weight: 600; color: var(--accent); font-size: 0.85rem; }
+        .booking-status { padding: 0.2rem 0.6rem; border-radius: 20px; font-size: 0.7rem; font-weight: 600; }
+        .status-pending { background: var(--warning); color: #000; }
+        .status-confirmed { background: var(--success); color: white; }
+        .status-completed { background: var(--info); color: white; }
+        .status-cancelled { background: var(--error); color: white; }
+        .status-correction { background: #9c27b0; color: white; }
+        .booking-details { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.5rem; font-size: 0.8rem; margin-bottom: 0.8rem; }
+        .booking-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+        .status-select { padding: 0.3rem 0.6rem; background: var(--bg-dark); border: 1px solid var(--border); border-radius: 8px; color: var(--text-primary); font-size: 0.75rem; cursor: pointer; }
+        .btn-outline-small { padding: 0.3rem 0.8rem; background: transparent; border: 1px solid var(--border); border-radius: 8px; color: var(--text-secondary); cursor: pointer; font-size: 0.7rem; transition: var(--transition); }
+        .btn-outline-small:hover { border-color: var(--accent); color: var(--accent); }
+        .portfolio-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1rem; }
+        .portfolio-card { background: var(--bg-elevated); border-radius: 16px; overflow: hidden; border: 1px solid var(--border); transition: var(--transition); }
+        .portfolio-card:hover { transform: translateY(-3px); border-color: var(--accent); }
+        .portfolio-image { width: 100%; height: 200px; object-fit: cover; }
+        .portfolio-info { padding: 0.8rem; }
+        .portfolio-title { font-weight: 600; font-size: 0.85rem; margin-bottom: 0.3rem; }
+        .portfolio-tags { display: flex; gap: 0.3rem; flex-wrap: wrap; margin-bottom: 0.5rem; }
+        .portfolio-tag { font-size: 0.6rem; padding: 0.2rem 0.5rem; background: var(--bg-dark); border-radius: 20px; color: var(--accent); }
+        .slots-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem; }
+        .slot-card { background: var(--bg-elevated); border-radius: 12px; padding: 0.8rem; text-align: center; border: 1px solid var(--border); }
+        .slot-time { font-weight: 600; margin-bottom: 0.3rem; }
+        .slot-status { font-size: 0.7rem; margin-bottom: 0.5rem; }
+        .slot-status.available { color: var(--success); }
+        .slot-status.booked { color: var(--error); }
+        .form-card { background: var(--bg-elevated); border-radius: 16px; padding: 1.2rem; margin-bottom: 1.5rem; border: 1px solid var(--border); }
+        .form-title { font-size: 0.9rem; font-weight: 600; margin-bottom: 1rem; color: var(--accent); }
+        .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1rem; }
+        .form-group { margin-bottom: 1rem; }
+        .form-label { display: block; margin-bottom: 0.4rem; font-size: 0.7rem; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; }
+        .form-input, .form-select, .form-textarea { width: 100%; padding: 0.7rem 1rem; background: var(--bg-dark); border: 1px solid var(--border); border-radius: 12px; color: var(--text-primary); font-size: 0.85rem; transition: var(--transition); }
+        .file-upload-area { border: 2px dashed var(--border); border-radius: 16px; padding: 1.5rem; text-align: center; cursor: pointer; transition: var(--transition); }
+        .file-upload-area:hover { border-color: var(--accent); background: rgba(230, 81, 0, 0.05); }
+        .preview-container { margin-top: 1rem; display: none; }
+        .preview-media { max-width: 100%; max-height: 150px; border-radius: 12px; }
+        .notifications-panel { position: fixed; top: 80px; right: 20px; width: 350px; max-height: 500px; background: var(--bg-elevated); border-radius: 16px; border: 1px solid var(--border); z-index: 1000; display: none; flex-direction: column; overflow: hidden; }
+        .notifications-panel.active { display: flex; }
+        .notifications-header { padding: 1rem; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+        .notifications-list { flex: 1; overflow-y: auto; max-height: 400px; }
+        .notification-item { padding: 0.8rem 1rem; border-bottom: 1px solid var(--border); cursor: pointer; transition: var(--transition); }
+        .notification-item:hover { background: rgba(230, 81, 0, 0.1); }
+        .notification-item.unread { background: rgba(230, 81, 0, 0.05); border-left: 3px solid var(--accent); }
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.8); backdrop-filter: blur(5px); z-index: 2000; display: flex; align-items: center; justify-content: center; visibility: hidden; opacity: 0; transition: var(--transition); }
+        .modal-overlay.active { visibility: visible; opacity: 1; }
+        .modal-content { background: var(--bg-elevated); border-radius: 20px; padding: 1.5rem; max-width: 500px; width: 90%; border: 1px solid var(--border); }
+        .modal-buttons { display: flex; gap: 1rem; margin-top: 1.5rem; justify-content: flex-end; }
+        .btn-primary { background: var(--accent); color: white; border: none; padding: 0.7rem 1.5rem; border-radius: 12px; cursor: pointer; transition: var(--transition); }
+        .btn-primary:hover { background: var(--accent-hover); transform: translateY(-2px); }
+        .btn-secondary { background: transparent; border: 1px solid var(--border); color: var(--text-secondary); padding: 0.7rem 1.5rem; border-radius: 12px; cursor: pointer; transition: var(--transition); }
+        .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+        .loader { width: 48px; height: 48px; border: 3px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 1s linear infinite; margin: 2rem auto; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .empty-state { text-align: center; padding: 2rem; color: var(--text-muted); }
+        .toast-container { position: fixed; bottom: 20px; right: 20px; z-index: 1100; }
+        .toast { background: var(--bg-elevated); border-left: 3px solid var(--accent); border-radius: 8px; padding: 0.8rem 1.2rem; margin-top: 0.5rem; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3); animation: slideIn 0.3s ease; display: flex; align-items: center; gap: 1rem; font-size: 0.85rem; }
+        .toast.success { border-left-color: var(--success); }
+        .toast.error { border-left-color: var(--error); }
+        .toast.info { border-left-color: var(--info); }
+        @keyframes slideIn { from { opacity: 0; transform: translateX(30px); } to { opacity: 1; transform: translateX(0); } }
+        .fade-up { opacity: 0; transform: translateY(30px); transition: all 0.6s ease; }
+        .fade-up.visible { opacity: 1; transform: translateY(0); }
+        .footer { background: var(--bg-elevated); border-top: 1px solid var(--border); padding: 2rem 2rem 1rem; margin-top: 2rem; }
+        .footer-content { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 2rem; }
+        .footer-logo { font-size: 1.3rem; font-weight: 700; background: linear-gradient(135deg, #fff, var(--accent)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .footer-links h4 { margin-bottom: 0.8rem; font-size: 0.85rem; }
+        .footer-links a { display: block; color: var(--text-secondary); text-decoration: none; margin-bottom: 0.4rem; font-size: 0.75rem; transition: var(--transition); }
+        .footer-links a:hover { color: var(--accent); }
+        .footer-bottom { text-align: center; padding-top: 1.5rem; margin-top: 1.5rem; border-top: 1px solid var(--border); color: var(--text-muted); font-size: 0.7rem; }
+        .scroll-top { position: fixed; bottom: 30px; right: 30px; width: 42px; height: 42px; background: var(--accent); border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; opacity: 0; visibility: hidden; transition: var(--transition); z-index: 99; border: none; color: white; }
+        .scroll-top.active { opacity: 1; visibility: visible; }
+    </style>
+</head>
+<body>
+
+<nav class="navbar" id="navbar">
+    <div class="nav-container">
+        <a href="index.html" class="nav-logo">TATTOO</a>
+        <ul class="nav-menu" id="navMenu">
+            <li><a href="index.html">Главная</a></li>
+            <li><a href="portfolio.html">Портфолио</a></li>
+            <li><a href="calculator.html">Калькулятор</a></li>
+            <li><a href="booking.html">Запись</a></li>
+            <li><a href="chat.html" id="chatLink">Чаты</a></li>
+        </ul>
+        <div class="nav-right">
+            <div class="nav-icon" id="notificationsIcon">
+                <i class="fas fa-bell"></i>
+                <span class="notification-badge" id="notificationBadge">0</span>
+            </div>
+            <a href="login.html" class="nav-icon" id="authLink"><i class="fas fa-user"></i></a>
+            <div class="burger" id="burger"><span></span><span></span><span></span></div>
+        </div>
+    </div>
+</nav>
+
+<div class="notifications-panel" id="notificationsPanel">
+    <div class="notifications-header"><span>Уведомления</span><button class="btn-secondary" style="padding: 0.2rem 0.6rem; font-size: 0.7rem;" onclick="markAllNotificationsRead()">Прочитать все</button></div>
+    <div class="notifications-list" id="notificationsList"><div class="empty-state">Нет уведомлений</div></div>
+</div>
+
+<main>
+    <div class="container">
+        <div class="section-header fade-up"><h1 class="section-title">Панель мастера</h1><div class="accent-line"></div></div>
+        <div id="unauthorizedMessage" style="display: none; text-align: center; padding: 3rem;"><div class="empty-state"><i class="fas fa-lock" style="font-size: 3rem; margin-bottom: 1rem;"></i><p>Доступ запрещён. Требуются права мастера.</p><a href="login.html" class="btn-primary" style="margin-top: 1rem; display: inline-block;">Войти</a></div></div>
+        <div id="authorizedContent" style="display: none;">
+            <div class="profile-header fade-up">
+                <div class="avatar-section">
+                    <div class="avatar-container" id="avatarContainer"><div id="profileAvatar" class="profile-avatar"></div><div class="avatar-overlay" id="avatarOverlay"><span>+</span></div></div>
+                    <input type="file" id="avatarInput" accept="image/jpeg,image/png,image/gif,image/webp">
+                    <button id="deleteAvatarBtn" class="btn-small">Удалить</button>
+                </div>
+                <div class="profile-info">
+                    <div class="profile-name" id="masterName"></div>
+                    <div class="profile-email" id="masterEmail"></div>
+                    <div class="profile-phone" id="masterPhone"></div>
+                    <div class="profile-stats"><span class="stat-badge" id="hourlyRate">— ₽/час</span><span class="stat-badge" id="portfolioCount">0 работ</span><span class="stat-badge" id="pendingCount">0 ожидают</span><span class="stat-badge" id="completedCount">0 выполнено</span></div>
+                </div>
+                <div class="status-toggle" id="statusToggle"><div class="status-dot" id="statusDot"></div><span id="statusText">Доступен</span></div>
+                <button onclick="logout()" class="btn-secondary">Выйти</button>
+            </div>
+            <div class="stats-grid fade-up">
+                <div class="stat-card"><div class="stat-value" id="totalBookings">0</div><div class="stat-label">Всего записей</div></div>
+                <div class="stat-card"><div class="stat-value" id="totalEarnings">0 ₽</div><div class="stat-label">Общий доход</div></div>
+                <div class="stat-card"><div class="stat-value" id="avgRating">0.0</div><div class="stat-label">Рейтинг</div></div>
+                <div class="stat-card"><div class="stat-value" id="weeklyHours">0</div><div class="stat-label">Часов в неделю</div></div>
+            </div>
+            <div class="finance-cards fade-up">
+                <div class="finance-card"><div class="finance-value" id="todayEarnings">0 ₽</div><div class="finance-label">Сегодня</div></div>
+                <div class="finance-card"><div class="finance-value" id="weekEarnings">0 ₽</div><div class="finance-label">За неделю</div></div>
+                <div class="finance-card"><div class="finance-value" id="avgCheck">0 ₽</div><div class="finance-label">Средний чек</div></div>
+            </div>
+            <div class="chart-container fade-up"><div class="chart-title">Выручка по месяцам</div><canvas id="revenueChart"></canvas></div>
+            <div class="tabs-container fade-up">
+                <div class="tabs">
+                    <button class="tab active" data-tab="schedule">Расписание</button>
+                    <button class="tab" data-tab="bookings">Записи</button>
+                    <button class="tab" data-tab="corrections">Коррекции</button>
+                    <button class="tab" data-tab="portfolio">Портфолио</button>
+                    <button class="tab" data-tab="slots">Слоты</button>
+                    <button class="tab" data-tab="reviews">Отзывы</button>
+                    <button class="tab" data-tab="finance">Финансы</button>
+                    <button class="tab" data-tab="settings">Настройки</button>
+                </div>
+            </div>
+            <div id="scheduleTab" class="tab-content"><div id="scheduleList" class="schedule-grid"><div class="loader"></div></div></div>
+            <div id="bookingsTab" class="tab-content" style="display: none;"><div id="bookingsList" class="bookings-list"><div class="loader"></div></div></div>
+            <div id="correctionsTab" class="tab-content" style="display: none;"><div id="correctionsList" class="bookings-list"><div class="loader"></div></div></div>
+            <div id="portfolioTab" class="tab-content" style="display: none;">
+                <div class="form-card">
+                    <div class="form-title">Добавить работу</div>
+                    <div class="form-row"><div class="form-group"><label class="form-label">Стиль</label><select id="workStyleId" class="form-select"><option value="">Выберите стиль</option></select></div><div class="form-group"><label class="form-label">Часть тела</label><select id="workBodyPartId" class="form-select"><option value="">Выберите часть тела</option></select></div></div>
+                    <div class="form-group"><label class="form-label">Описание</label><input type="text" id="workDescription" class="form-input" placeholder="Описание работы"></div>
+                    <div class="file-upload-area" id="fileUploadArea"><i class="fas fa-cloud-upload-alt" style="font-size: 2rem; margin-bottom: 0.5rem;"></i><div>Нажмите или перетащите файл</div><div style="font-size: 0.7rem; color: var(--text-muted);">JPG, PNG, GIF, MP4 до 20MB</div></div>
+                    <input type="file" id="fileInput" style="display: none;" accept="image/*,video/*">
+                    <div class="preview-container" id="previewContainer"></div>
+                    <button class="btn-primary" id="uploadWorkBtn" style="margin-top: 1rem; width: 100%;" disabled>Загрузить</button>
+                </div>
+                <div id="portfolioList" class="portfolio-grid"><div class="loader"></div></div>
+            </div>
+            <div id="slotsTab" class="tab-content" style="display: none;">
+                <div class="form-card"><div class="form-title">Добавить слот</div><div class="form-row"><div class="form-group"><label class="form-label">Дата и время</label><input type="datetime-local" id="newSlotTime" class="form-input"></div></div><button class="btn-primary" id="addSlotBtn" style="width: 100%;">Добавить слот</button></div>
+                <div id="slotsList" class="slots-grid"><div class="loader"></div></div>
+            </div>
+            <div id="reviewsTab" class="tab-content" style="display: none;"><div id="reviewsList" class="bookings-list"><div class="loader"></div></div></div>
+            <div id="financeTab" class="tab-content" style="display: none;">
+                <div class="form-card">
+                    <div class="form-title">Детальная статистика</div>
+                    <div class="form-row"><div class="form-group"><label class="form-label">Период</label><select id="financePeriod" class="form-select"><option value="month">Последний месяц</option><option value="quarter">Последний квартал</option><option value="year">Последний год</option></select></div></div>
+                    <div class="export-buttons"><button class="btn-export-pdf" id="exportPdfBtn"><i class="fas fa-file-pdf"></i> Экспорт в PDF</button><button class="btn-export-excel" id="exportExcelBtn"><i class="fas fa-file-excel"></i> Экспорт в Excel (CSV)</button></div>
+                </div>
+                <div id="financeStats" class="schedule-grid"><div class="loader"></div></div>
+            </div>
+            <div id="settingsTab" class="tab-content" style="display: none;">
+                <div class="form-card"><div class="form-title">Мои стили</div><div id="myStylesList" class="portfolio-tags" style="margin-bottom: 1rem;"></div><div class="form-row"><div class="form-group"><label class="form-label">Запросить новый стиль</label><input type="text" id="newStyleRequest" class="form-input" placeholder="Например: Акварель"></div></div><button class="btn-primary" id="requestNewStyleBtn" style="width: 100%;">Отправить заявку администратору</button><div id="styleRequestStatus" style="margin-top: 0.5rem; font-size: 0.7rem; color: var(--accent);"></div></div>
+                <div class="form-card"><div class="form-title">Почасовая ставка</div><div class="form-row"><div class="form-group"><label class="form-label">Текущая ставка</label><input type="number" id="currentRate" class="form-input" readonly></div><div class="form-group"><label class="form-label">Желаемая ставка</label><input type="number" id="requestedRate" class="form-input" placeholder="0 ₽/час"></div></div><button class="btn-primary" id="requestRateChangeBtn" style="width: 100%;">Запросить изменение ставки</button><div id="rateRequestStatus" style="margin-top: 0.5rem; font-size: 0.7rem; color: var(--accent);"></div></div>
+                <div class="form-card"><div class="form-title">Личные заметки по клиентам</div><div class="form-group"><label class="form-label">Выберите клиента</label><select id="noteClientSelect" class="form-select"><option value="">Выберите клиента</option></select></div><div class="form-group"><label class="form-label">Заметка</label><textarea id="clientNote" class="form-textarea" rows="3" placeholder="Важные заметки о клиенте..."></textarea></div><button class="btn-primary" id="saveClientNoteBtn" style="width: 100%;">Сохранить заметку</button></div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer class="footer">
+    <div class="footer-content"><div><div class="footer-logo">TATTOO STUDIO</div><p style="color: var(--text-secondary); margin-top: 0.3rem; font-size: 0.75rem;">Премиальная тату-студия</p></div><div class="footer-links"><h4>Навигация</h4><a href="index.html">Главная</a><a href="portfolio.html">Портфолио</a><a href="calculator.html">Калькулятор</a><a href="booking.html">Запись</a></div><div class="footer-links"><h4>Контакты</h4><a href="#">Москва, ул. Тверская 15</a><a href="tel:+79991234567">+7 (999) 123-45-67</a></div></div>
+    <div class="footer-bottom"><p>© 2024 TATTOO STUDIO. Все права защищены.</p></div>
+</footer>
+
+<button class="scroll-top" id="scrollTopBtn"><i class="fas fa-arrow-up"></i></button>
+<div class="toast-container" id="toastContainer"></div>
+
+<div class="modal-overlay" id="noteModal">
+    <div class="modal-content"><div class="form-title" style="margin-bottom: 1rem;">Заметка о клиенте</div><textarea id="modalNoteText" class="form-textarea" rows="4" placeholder="Заметка..."></textarea><div class="modal-buttons"><button class="btn-secondary" onclick="closeNoteModal()">Закрыть</button><button class="btn-primary" onclick="saveModalNote()">Сохранить</button></div></div>
+</div>
+
+<script>
+let currentUser = null;
+let currentMasterId = null;
+let revenueChart = null;
+let selectedFile = null;
+let notifications = [];
+let currentNoteClientId = null;
+let allClients = [];
+let allBookingsData = [];
+
+function showToast(message, type) {
+    const container = document.getElementById('toastContainer');
+    const toast = document.createElement('div');
+    toast.className = `toast ${type}`;
+    toast.innerHTML = `<span>${message}</span><button class="toast-close" onclick="this.parentElement.remove()" style="background:none; border:none; color:var(--text-muted); cursor:pointer;">×</button>`;
+    container.appendChild(toast);
+    setTimeout(() => toast.remove(), 3000);
+}
+
+function logout() { localStorage.removeItem('token'); showToast('Вы вышли из аккаунта', 'success'); setTimeout(() => window.location.href = 'index.html', 1000); }
+
+function formatDate(dateString) { const date = new Date(dateString); return date.toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); }
+function getStatusText(status) { const statuses = { 'pending': 'Ожидает', 'confirmed': 'Подтверждена', 'completed': 'Выполнена', 'cancelled': 'Отменена' }; return statuses[status] || status; }
+function getStatusClass(status) { const classes = { 'pending': 'status-pending', 'confirmed': 'status-confirmed', 'completed': 'status-completed', 'cancelled': 'status-cancelled' }; return classes[status] || 'status-pending'; }
+
+async function updateUnreadCount() {
+    const token = localStorage.getItem('token');
+    const chatLink = document.getElementById('chatLink');
+    if (!token || !chatLink) return;
+    try {
+        const response = await fetch('http://localhost/tattoo-studio/api/chat/unread.php', { headers: { 'Authorization': `Bearer ${token}` } });
+        const result = await response.json();
+        if (result.success && result.unread_count > 0) {
+            chatLink.innerHTML = `Чаты <span style="background: var(--accent); border-radius: 12px; padding: 0 6px; margin-left: 5px; font-size: 0.7rem;">${result.unread_count}</span>`;
+        } else { chatLink.innerHTML = 'Чаты'; }
+    } catch(e) { chatLink.innerHTML = 'Чаты'; }
+}
+
+async function exportToPDF() {
+    showToast('Подготовка PDF отчёта...', 'info');
+    await loadAllDataForExport();
+    const totalEarnings = allBookingsData.filter(b => b.status === 'completed').reduce((s, b) => s + Number(b.estimated_price), 0);
+    const completedCount = allBookingsData.filter(b => b.status === 'completed').length;
+    const avgCheck = completedCount > 0 ? totalEarnings / completedCount : 0;
+    const exportHtml = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Отчёт мастера</title><style>body{font-family:DejaVu Sans,Arial,sans-serif;margin:20px;color:#333}h1{text-align:center;color:#E65100;border-bottom:2px solid #E65100;padding-bottom:10px}h2{color:#E65100;margin-top:25px;border-left:3px solid #E65100;padding-left:10px}table{width:100%;border-collapse:collapse;margin-bottom:20px}th{background:#f5f5f5;padding:10px;text-align:left;border:1px solid #ddd}td{padding:8px;border:1px solid #ddd}.summary{display:flex;gap:20px;margin-bottom:30px;flex-wrap:wrap}.summary-card{background:#f9f9f9;border:1px solid #ddd;border-radius:8px;padding:15px;text-align:center;flex:1}.summary-value{font-size:24px;font-weight:bold;color:#E65100}.footer{text-align:center;margin-top:30px;padding-top:20px;border-top:1px solid #ddd;font-size:12px;color:#999}</style></head><body><h1>TATTOO STUDIO - Отчёт мастера</h1><p style="text-align:center;">Мастер: ${document.getElementById('masterName').textContent}</p><p style="text-align:center;">Дата формирования: ${new Date().toLocaleString()}</p><h2>Общая статистика</h2><div class="summary"><div class="summary-card"><div class="summary-value">${allBookingsData.length}</div><div>Всего записей</div></div><div class="summary-card"><div class="summary-value">${totalEarnings.toLocaleString()} ₽</div><div>Общий доход</div></div><div class="summary-card"><div class="summary-value">${Math.round(avgCheck).toLocaleString()} ₽</div><div>Средний чек</div></div><div class="summary-card"><div class="summary-value">${completedCount}</div><div>Выполненных работ</div></div></div><h2>Все записи (${allBookingsData.length})</h2></table><thead><tr><th>Дата</th><th>Клиент</th><th>Стиль</th><th>Стоимость</th><th>Статус</th></tr></thead><tbody>${allBookingsData.map(b => `<tr><td>${formatDate(b.booking_datetime)}</td><td>${b.client_name}</td><td>${b.style_name}</td><td>${Number(b.estimated_price).toLocaleString()} ₽</td><td>${getStatusText(b.status)}</td></tr>`).join('')}</tbody></table><div class="footer"><p>Отчёт сгенерирован автоматически. TATTOO STUDIO © ${new Date().getFullYear()}</p></div></body></html>`;
+    html2pdf().set({ margin: [10,10,10,10], filename: `master_report_${new Date().toISOString().split('T')[0]}.pdf`, image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2, backgroundColor: '#ffffff' }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' } }).from(exportHtml).save();
+    showToast('PDF отчёт сформирован', 'success');
+}
+
+async function exportToExcel() {
+    await loadAllDataForExport();
+    const headers = ['Дата', 'Клиент', 'Телефон', 'Стиль', 'Часть тела', 'Размер', 'Стоимость', 'Статус'];
+    const rows = allBookingsData.map(b => [formatDate(b.booking_datetime), b.client_name, b.client_phone || '—', b.style_name, b.body_part_name, b.size_sq_cm + ' см²', Number(b.estimated_price).toLocaleString() + ' ₽', getStatusText(b.status)]);
+    let csvContent = "\uFEFF" + headers.join(';') + '\n';
+    rows.forEach(row => { csvContent += row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(';') + '\n'; });
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = `master_report_${new Date().toISOString().split('T')[0]}.csv`; link.click(); URL.revokeObjectURL(link.href);
+    showToast('Excel (CSV) отчёт скачан', 'success');
+}
+
+async function loadAllDataForExport() {
+    const token = localStorage.getItem('token');
+    try {
+        const response = await fetch('http://localhost/tattoo-studio/api/master/my-bookings.php', { headers: { 'Authorization': `Bearer ${token}` } });
+        const result = await response.json();
+        if (result.success && result.data) allBookingsData = result.data;
+    } catch(e) { console.error(e); }
+}
+
+function setupAvatarUpload() {
+    const avatarContainer = document.getElementById('avatarContainer');
+    const avatarInput = document.getElementById('avatarInput');
+    if (!avatarContainer) return;
+    avatarContainer.addEventListener('click', () => avatarInput.click());
+    avatarInput.addEventListener('change', async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        if (!file.type.startsWith('image/')) { showToast('Выберите изображение', 'error'); return; }
+        if (file.size > 5 * 1024 * 1024) { showToast('Файл не более 5 МБ', 'error'); return; }
+        const formData = new FormData(); formData.append('avatar', file);
+        try {
+            const token = localStorage.getItem('token');
+            const response = await fetch('http://localhost/tattoo-studio/api/master/upload-avatar.php', { method: 'POST', headers: { 'Authorization': `Bearer ${token}` }, body: formData });
+            const result = await response.json();
+            if (result.success) { const avatarDiv = document.getElementById('profileAvatar'); avatarDiv.innerHTML = `<img src="${result.avatar_url}?t=${Date.now()}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`; showToast('Аватар обновлён', 'success'); loadMasterProfile(); }
+            else { showToast(result.error || 'Ошибка', 'error'); }
+        } catch(e) { showToast('Ошибка соединения', 'error'); }
+        avatarInput.value = '';
+    });
+}
+
+async function deleteAvatar() {
+    if (!confirm('Удалить аватар?')) return;
+    const token = localStorage.getItem('token');
+    try {
+        const response = await fetch('http://localhost/tattoo-studio/api/master/delete-avatar.php', { method: 'DELETE', headers: { 'Authorization': `Bearer ${token}` } });
+        const result = await response.json();
+        if (result.success) { const name = document.getElementById('masterName').textContent; const avatarDiv = document.getElementById('profileAvatar'); avatarDiv.innerHTML = name ? name.charAt(0) : 'М'; avatarDiv.style.background = 'linear-gradient(135deg, var(--accent), var(--accent-hover))'; avatarDiv.style.display = 'flex'; avatarDiv.style.alignItems = 'center'; avatarDiv.style.justifyContent = 'center'; avatarDiv.style.fontSize = '2.5rem'; showToast('Аватар удалён', 'success'); }
+        else { showToast(result.error || 'Ошибка', 'error'); }
+    } catch(e) { showToast('Ошибка при удалении', 'error'); }
+}
+
+async function loadMasterProfile() {
+    const token = localStorage.getItem('token');
+    if (!token) return;
+    try {
+        const userData = JSON.parse(atob(token));
+        currentUser = userData; currentMasterId = userData.user_id;
+        if (userData.role !== 'master') { document.getElementById('authorizedContent').style.display = 'none'; document.getElementById('unauthorizedMessage').style.display = 'block'; return; }
+        document.getElementById('authorizedContent').style.display = 'block'; document.getElementById('unauthorizedMessage').style.display = 'none';
+        const response = await fetch('http://localhost/tattoo-studio/api/master/profile.php', { headers: { 'Authorization': `Bearer ${token}` } });
+        const result = await response.json();
+        if (result.success && result.data) {
+            document.getElementById('masterName').textContent = result.data.full_name;
+            document.getElementById('masterEmail').textContent = result.data.email;
+            document.getElementById('masterPhone').textContent = result.data.phone || 'Телефон не указан';
+            document.getElementById('hourlyRate').textContent = result.data.hourly_rate + ' ₽/час';
+            document.getElementById('portfolioCount').textContent = result.data.portfolio_count + ' работ';
+            document.getElementById('pendingCount').textContent = result.data.pending_bookings + ' ожидают';
+            document.getElementById('completedCount').textContent = result.data.completed_bookings || 0;
+            document.getElementById('totalBookings').textContent = result.data.total_bookings || 0;
+            document.getElementById('avgRating').textContent = (result.data.avg_rating || 0).toFixed(1);
+            document.getElementById('currentRate').value = result.data.hourly_rate;
+            const avatarDiv = document.getElementById('profileAvatar');
+            if (result.data.avatar_url && result.data.avatar_url !== 'null') { avatarDiv.innerHTML = `<img src="${result.data.avatar_url}?t=${Date.now()}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`; }
+            else { avatarDiv.innerHTML = result.data.full_name.charAt(0); avatarDiv.style.background = 'linear-gradient(135deg, var(--accent), var(--accent-hover))'; avatarDiv.style.display = 'flex'; avatarDiv.style.alignItems = 'center'; avatarDiv.style.justifyContent = 'center'; avatarDiv.style.fontSize = '2.5rem'; }
+        }
+    } catch(e) { console.error(e); }
+}
+
+async function loadMasterStats() {
+    const token = localStorage.getItem('token');
+    if (!token) return;
+    try {
+        const response = await fetch(`http://localhost/tattoo-studio/api/master/my-bookings.php`, { headers: { 'Authorization': `Bearer ${token}` } });
+        const result = await response.json();
+        if (result.success && result.data) {
+            const completedBookings = result.data.filter(b => b.status === 'completed');
+            const totalEarnings = completedBookings.reduce((sum, b) => sum + Number(b.estimated_price), 0);
+            const today = new Date().toDateString();
+            const todayEarnings = completedBookings.filter(b => new Date(b.booking_datetime).toDateString() === today).reduce((sum, b) => sum + Number(b.estimated_price), 0);
+            const weekAgo = new Date(); weekAgo.setDate(weekAgo.getDate() - 7);
+            const weekEarnings = completedBookings.filter(b => new Date(b.booking_datetime) >= weekAgo).reduce((sum, b) => sum + Number(b.estimated_price), 0);
+            const avgCheck = completedBookings.length > 0 ? totalEarnings / completedBookings.length : 0;
+            document.getElementById('totalEarnings').textContent = totalEarnings.toLocaleString() + ' ₽';
+            document.getElementById('todayEarnings').textContent = todayEarnings.toLocaleString() + ' ₽';
+            document.getElementById('weekEarnings').textContent = weekEarnings.toLocaleString() + ' ₽';
+            document.getElementById('avgCheck').textContent = Math.round(avgCheck).toLocaleString() + ' ₽';
+            const weeklyHours = Math.round(completedBookings.filter(b => new Date(b.booking_datetime) >= weekAgo).length * 5);
+            document.getElementById('weeklyHours').textContent = weeklyHours;
+            const monthlyData = Array(12).fill(0);
+            completedBookings.forEach(booking => { const month = new Date(booking.booking_datetime).getMonth(); monthlyData[month] += Number(booking.estimated_price); });
+            if (revenueChart) { revenueChart.data.datasets[0].data = monthlyData; revenueChart.update(); }
+        }
+    } catch(e) { console.error(e); }
+}
+
+async function loadSchedule() {
+    const container = document.getElementById('scheduleList'); container.innerHTML = '<div class="loader"></div>';
+    const token = localStorage.getItem('token');
+    try {
+        const response = await fetch('http://localhost/tattoo-studio/api/master/my-schedule.php', { headers: { 'Authorization': `Bearer ${token}` } });
+        const result = await response.json();
+        if (result.success && result.data && result.data.length > 0) {
+            const grouped = {};
+            result.data.forEach(booking => { const date = new Date(booking.booking_datetime).toLocaleDateString('ru-RU'); if (!grouped[date]) grouped[date] = []; grouped[date].push(booking); });
+            container.innerHTML = Object.entries(grouped).map(([date, bookings]) => `<div class="schedule-day"><div class="schedule-day-header">📅 ${date}</div><div class="schedule-slots">${bookings.map(booking => `<div class="schedule-slot ${booking.status === 'cancelled' ? 'booked' : ''}">${new Date(booking.booking_datetime).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })} - ${booking.client_name}</div>`).join('')}</div></div>`).join('');
+        } else { container.innerHTML = '<div class="empty-state">Нет записей в расписании</div>'; }
+    } catch(e) { container.innerHTML = '<div class="empty-state" style="color: var(--error);">Ошибка загрузки</div>'; }
+}
+
+async function loadBookings() {
+    const container = document.getElementById('bookingsList'); container.innerHTML = '<div class="loader"></div>';
+    const token = localStorage.getItem('token');
+    try {
+        const response = await fetch('http://localhost/tattoo-studio/api/master/my-bookings.php', { headers: { 'Authorization': `Bearer ${token}` } });
+        const result = await response.json();
+        if (result.success && result.data && result.data.length > 0) {
+            container.innerHTML = result.data.map(booking => `<div class="booking-card"><div class="booking-header"><span class="booking-date">${formatDate(booking.booking_datetime)}</span><span class="booking-status ${getStatusClass(booking.status)}">${getStatusText(booking.status)}</span></div><div class="booking-details"><div><strong>Клиент:</strong> ${booking.client_name}</div><div><strong>Телефон:</strong> ${booking.client_phone || '—'}</div><div><strong>Стиль:</strong> ${booking.style_name}</div><div><strong>Часть тела:</strong> ${booking.body_part_name}</div><div><strong>Размер:</strong> ${booking.size_sq_cm} см²</div><div><strong>Стоимость:</strong> ${Number(booking.estimated_price).toLocaleString()} ₽</div></div>${booking.notes ? `<div style="margin-bottom: 0.5rem; padding: 0.5rem; background: var(--bg-dark); border-radius: 8px; font-size: 0.75rem;">📝 Пожелания: ${booking.notes}</div>` : ''}<div class="booking-actions"><select onchange="updateBookingStatus(${booking.id}, this.value)" class="status-select"><option value="pending" ${booking.status === 'pending' ? 'selected' : ''}>Ожидает</option><option value="confirmed" ${booking.status === 'confirmed' ? 'selected' : ''}>Подтвердить</option><option value="completed" ${booking.status === 'completed' ? 'selected' : ''}>Выполнено</option><option value="cancelled" ${booking.status === 'cancelled' ? 'selected' : ''}>Отменить</option></select><button class="btn-outline-small" onclick="openClientNote(${booking.client_id}, '${booking.client_name}')"><i class="fas fa-sticky-note"></i> Заметка</button></div></div>`).join('');
+            allClients = [...new Map(result.data.map(b => [b.client_id, { id: b.client_id, name: b.client_name, phone: b.client_phone }])).values()];
+            updateClientSelect();
+        } else { container.innerHTML = '<div class="empty-state">Нет записей</div>'; }
+    } catch(e) { container.innerHTML = '<div class="empty-state" style="color: var(--error);">Ошибка загрузки</div>'; }
+}
+
+function updateClientSelect() {
+    const select = document.getElementById('noteClientSelect');
+    if (select && allClients.length > 0) {
+        select.innerHTML = '<option value="">Выберите клиента</option>' + allClients.map(c => `<option value="${c.id}">${c.name} ${c.phone ? `(${c.phone})` : ''}</option>`).join('');
+        select.addEventListener('change', async () => { if (select.value) { await loadClientNote(select.value); } else { document.getElementById('clientNote').value = ''; } });
+    }
+}
+
+async function updateBookingStatus(bookingId, status) {
+    const token = localStorage.getItem('token');
+    try {
+        const response = await fetch('http://localhost/tattoo-studio/api/master/update-booking-status.php', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` }, body: JSON.stringify({ booking_id: bookingId, status: status }) });
+        const result = await response.json();
+        if (result.success) { showToast('Статус обновлён', 'success'); loadSchedule(); loadBookings(); loadMasterProfile(); loadMasterStats(); }
+        else { showToast(result.error || 'Ошибка', 'error'); }
+    } catch(e) { console.error(e); }
+}
+
+async function loadStyles() {
+    try {
+        const response = await fetch('http://localhost/tattoo-studio/api/public/styles.php');
+        const result = await response.json();
+        const select = document.getElementById('workStyleId');
+        if (result.success && result.data && result.data.length > 0) {
+            select.innerHTML = '<option value="">Выберите стиль</option>' + 
+                result.data.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+        }
+    } catch(e) { console.error(e); }
+}
+
+async function loadBodyParts() {
+    try {
+        const response = await fetch('http://localhost/tattoo-studio/api/public/body-parts.php');
+        const result = await response.json();
+        const select = document.getElementById('workBodyPartId');
+        if (result.success && result.data) { select.innerHTML = '<option value="">Выберите часть тела</option>' + result.data.map(b => `<option value="${b.id}">${b.name}</option>`).join(''); }
+    } catch(e) { console.error(e); }
+}
+async function loadMyPortfolio() {
+    const container = document.getElementById('portfolioList');
+    container.innerHTML = '<div class="loader"></div>';
+    const token = localStorage.getItem('token');
+    
+    try {
+        const response = await fetch('http://localhost/tattoo-studio/api/master/my-portfolio.php', {
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const result = await response.json();
+        
+        if (result.success && result.data && result.data.length > 0) {
+            container.innerHTML = result.data.map(item => {
+                let imageUrl = item.image_url || '';
+                if (imageUrl && !imageUrl.startsWith('http')) imageUrl = 'http://localhost/tattoo-studio' + imageUrl;
+                return `
+                    <div class="portfolio-card">
+                        ${item.file_type === 'video' ? 
+                            `<video class="portfolio-image" controls src="${imageUrl}"></video>` :
+                            `<img class="portfolio-image" src="${imageUrl}" alt="${item.description || 'Работа'}">`
+                        }
+                        <div class="portfolio-info">
+                            <div class="portfolio-title">${item.description || 'Работа'}</div>
+                            <div class="portfolio-tags">
+                                <span class="portfolio-tag">${item.style_name}</span>
+                                <span class="portfolio-tag">${item.body_part_name}</span>
+                            </div>
+                            <button class="btn-outline-small" onclick="deleteWork(${item.id})">Удалить</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        } else {
+            container.innerHTML = '<div class="empty-state">У вас пока нет работ</div>';
+        }
+    } catch(e) {
+        console.error(e);
+        container.innerHTML = '<div class="empty-state" style="color: var(--error);">Ошибка загрузки</div>';
+    }
+}
+
+async function deleteWork(portfolioId) {
+    if (!confirm('Удалить эту работу?')) return;
+    const token = localStorage.getItem('token');
+    try {
+        const response = await fetch('http://localhost/tattoo-studio/api/master/delete-portfolio.php', { method: 'DELETE', headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` }, body: JSON.stringify({ portfolio_id: portfolioId }) });
+        const result = await response.json();
+        if (result.success) { showToast('Работа удалена', 'success'); loadMyPortfolio(); loadMasterProfile(); }
+        else { showToast(result.error || 'Ошибка', 'error'); }
+    } catch(e) { console.error(e); }
+}
+function setupFileUpload() {
+    const uploadArea = document.getElementById('fileUploadArea'), fileInput = document.getElementById('fileInput'), previewContainer = document.getElementById('previewContainer'), uploadBtn = document.getElementById('uploadWorkBtn');
+    if (!uploadArea) return;
+    uploadArea.addEventListener('click', () => fileInput.click());
+    uploadArea.addEventListener('dragover', (e) => { e.preventDefault(); uploadArea.style.borderColor = 'var(--accent)'; });
+    uploadArea.addEventListener('dragleave', () => uploadArea.style.borderColor = 'var(--border)');
+    uploadArea.addEventListener('drop', (e) => { e.preventDefault(); uploadArea.style.borderColor = 'var(--border)'; if (e.dataTransfer.files[0]) handleFileSelect(e.dataTransfer.files[0]); });
+    fileInput.addEventListener('change', (e) => { if (e.target.files[0]) handleFileSelect(e.target.files[0]); });
+    function handleFileSelect(file) { selectedFile = file; const isVideo = file.type.startsWith('video/'); const url = URL.createObjectURL(file); previewContainer.style.display = 'block'; previewContainer.innerHTML = isVideo ? `<video class="preview-media" controls src="${url}"></video>` : `<img class="preview-media" src="${url}" alt="Preview">`; uploadBtn.disabled = false; }
+    uploadBtn.addEventListener('click', async () => { const styleId = document.getElementById('workStyleId').value, bodyPartId = document.getElementById('workBodyPartId').value, description = document.getElementById('workDescription').value; if (!styleId || !bodyPartId) { showToast('Выберите стиль и часть тела', 'error'); return; } if (!selectedFile) { showToast('Выберите файл', 'error'); return; } const formData = new FormData(); formData.append('file', selectedFile); formData.append('style_id', styleId); formData.append('body_part_id', bodyPartId); formData.append('description', description); const token = localStorage.getItem('token'); try { const response = await fetch('http://localhost/tattoo-studio/api/master/upload-portfolio.php', { method: 'POST', headers: { 'Authorization': `Bearer ${token}` }, body: formData }); const result = await response.json(); if (result.success) { showToast('Работа добавлена', 'success'); selectedFile = null; previewContainer.style.display = 'none'; previewContainer.innerHTML = ''; uploadBtn.disabled = true; document.getElementById('workDescription').value = ''; loadMyPortfolio(); loadMasterProfile(); } else { showToast(result.error || 'Ошибка', 'error'); } } catch(e) { showToast('Ошибка соединения', 'error'); } });
+}
+
+async function loadSlots() {
+    const container = document.getElementById('slotsList'); container.innerHTML = '<div class="loader"></div>';
+    const token = localStorage.getItem('token');
+    try {
+        const response = await fetch('http://localhost/tattoo-studio/api/master/my-slots.php', { headers: { 'Authorization': `Bearer ${token}` } });
+        const result = await response.json();
+        if (result.success && result.data && result.data.length > 0) {
+            container.innerHTML = result.data.map(slot => `<div class="slot-card"><div class="slot-time">${new Date(slot.slot_datetime).toLocaleString()}</div><div class="slot-status ${slot.is_available ? 'available' : 'booked'}">${slot.is_available ? 'Доступен' : 'Забронирован'}</div>${slot.is_available ? `<button class="btn-outline-small" onclick="deleteSlot(${slot.id})">Удалить</button>` : ''}</div>`).join('');
+        } else { container.innerHTML = '<div class="empty-state">Нет добавленных слотов</div>'; }
+    } catch(e) { container.innerHTML = '<div class="empty-state" style="color: var(--error);">Ошибка загрузки</div>'; }
+}
+async function addSlot() {
+    const slotDateTime = document.getElementById('newSlotTime').value;
+    if (!slotDateTime) { showToast('Выберите дату и время', 'error'); return; }
+    const token = localStorage.getItem('token');
+    try {
+        const response = await fetch('http://localhost/tattoo-studio/api/master/add-slot.php', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` }, body: JSON.stringify({ slot_datetime: slotDateTime }) });
+        const result = await response.json();
+        if (result.success) { showToast('Слот добавлен', 'success'); document.getElementById('newSlotTime').value = ''; loadSlots(); }
+        else { showToast(result.error || 'Ошибка', 'error'); }
+    } catch(e) { console.error(e); }
+}
+async function deleteSlot(slotId) {
+    if (!confirm('Удалить этот слот?')) return;
+    const token = localStorage.getItem('token');
+    try {
+        const response = await fetch('http://localhost/tattoo-studio/api/master/delete-slot.php', { method: 'DELETE', headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` }, body: JSON.stringify({ slot_id: slotId }) });
+        const result = await response.json();
+        if (result.success) { showToast('Слот удалён', 'success'); loadSlots(); }
+        else { showToast(result.error || 'Ошибка', 'error'); }
+    } catch(e) { console.error(e); }
+}
+
+async function loadReviews() {
+    const container = document.getElementById('reviewsList'); container.innerHTML = '<div class="loader"></div>';
+    const token = localStorage.getItem('token');
+    try {
+        const response = await fetch('http://localhost/tattoo-studio/api/master/reviews.php', { headers: { 'Authorization': `Bearer ${token}` } });
+        const result = await response.json();
+        if (result.success && result.data && result.data.length > 0) {
+            container.innerHTML = result.data.map(review => `<div class="booking-card"><div class="booking-header"><span class="booking-date">${formatDate(review.created_at)}</span><span style="color: var(--warning);">${'★'.repeat(review.rating)}${'☆'.repeat(5-review.rating)}</span></div><div><strong>${review.client_name}</strong> — ${review.style_name}</div><div style="margin-top: 0.5rem; padding: 0.5rem; background: var(--bg-dark); border-radius: 8px;">"${review.comment}"</div></div>`).join('');
+        } else { container.innerHTML = '<div class="empty-state">Нет отзывов</div>'; }
+    } catch(e) { container.innerHTML = '<div class="empty-state" style="color: var(--error);">Ошибка загрузки</div>'; }
+}
+
+async function loadFinanceStats(period = 'month') {
+    const container = document.getElementById('financeStats'); container.innerHTML = '<div class="loader"></div>';
+    const token = localStorage.getItem('token');
+    try {
+        const response = await fetch('http://localhost/tattoo-studio/api/master/my-bookings.php', { headers: { 'Authorization': `Bearer ${token}` } });
+        const result = await response.json();
+        if (result.success && result.data) {
+            const completedBookings = result.data.filter(b => b.status === 'completed');
+            let filteredBookings = [];
+            if (period === 'month') { const monthAgo = new Date(); monthAgo.setMonth(monthAgo.getMonth() - 1); filteredBookings = completedBookings.filter(b => new Date(b.booking_datetime) >= monthAgo); }
+            else if (period === 'quarter') { const quarterAgo = new Date(); quarterAgo.setMonth(quarterAgo.getMonth() - 3); filteredBookings = completedBookings.filter(b => new Date(b.booking_datetime) >= quarterAgo); }
+            else { const yearAgo = new Date(); yearAgo.setFullYear(yearAgo.getFullYear() - 1); filteredBookings = completedBookings.filter(b => new Date(b.booking_datetime) >= yearAgo); }
+            const grouped = {};
+            filteredBookings.forEach(booking => { const date = new Date(booking.booking_datetime).toLocaleDateString('ru-RU'); if (!grouped[date]) grouped[date] = { amount: 0, count: 0 }; grouped[date].amount += Number(booking.estimated_price); grouped[date].count += 1; });
+            container.innerHTML = `<div class="schedule-day"><div class="schedule-day-header">Детализация доходов (${filteredBookings.length} записей)</div>${Object.entries(grouped).map(([date, data]) => `<div class="schedule-slot" style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;"><span>${date}</span><span style="color: var(--accent);">${data.amount.toLocaleString()} ₽</span><span style="font-size: 0.7rem;">${data.count} записей</span></div>`).join('')}${Object.keys(grouped).length === 0 ? '<div class="empty-state">Нет завершённых записей за выбранный период</div>' : ''}</div>`;
+        } else { container.innerHTML = '<div class="empty-state">Нет финансовых данных</div>'; }
+    } catch(e) { container.innerHTML = '<div class="empty-state" style="color: var(--error);">Ошибка загрузки</div>'; }
+}
+
+async function loadMyStyles() {
+    const container = document.getElementById('myStylesList');
+    const token = localStorage.getItem('token');
+    
+    try {
+        const response = await fetch('http://localhost/tattoo-studio/api/master/my-styles.php', {
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const result = await response.json();
+        
+        if (result.success && result.data && result.data.length > 0) {
+            container.innerHTML = result.data.map(style => `
+                <span class="portfolio-tag" style="background: var(--accent); color: white;">${style.name}</span>
+            `).join('');
+        } else {
+            container.innerHTML = '<span class="portfolio-tag">Нет утверждённых стилей</span>';
+        }
+    } catch(e) { 
+        console.error(e);
+        container.innerHTML = '<span class="portfolio-tag">Нет утверждённых стилей</span>';
+    }
+}
+
+async function requestNewStyle() {
+    const styleName = document.getElementById('newStyleRequest').value.trim();
+    if (!styleName) {
+        showToast('Введите название стиля', 'error');
+        return;
+    }
+    
+    const masterName = document.getElementById('masterName').textContent;
+    const requests = JSON.parse(localStorage.getItem('style_requests') || '[]');
+    requests.push({
+        id: Date.now(),
+        master_id: currentMasterId,
+        master_name: masterName,
+        style_name: styleName,
+        status: 'pending',
+        created_at: new Date().toISOString()
+    });
+    localStorage.setItem('style_requests', JSON.stringify(requests));
+    
+    showToast('Заявка отправлена администратору', 'success');
+    document.getElementById('newStyleRequest').value = '';
+    document.getElementById('styleRequestStatus').textContent = 'Статус: ожидает рассмотрения';
+}
+
+async function requestRateChange() {
+    const requestedRate = document.getElementById('requestedRate').value;
+    if (!requestedRate || requestedRate < 500) { showToast('Введите корректную ставку (мин. 500 ₽/час)', 'error'); return; }
+    showToast('Заявка на изменение ставки отправлена', 'success');
+    document.getElementById('requestedRate').value = '';
+    document.getElementById('rateRequestStatus').textContent = `Статус: ожидает рассмотрения (запрошено ${requestedRate} ₽/час)`;
+}
+
+async function loadClientNote(clientId) { const notes = JSON.parse(localStorage.getItem(`client_note_${currentMasterId}`) || '{}'); document.getElementById('clientNote').value = notes[clientId] || ''; }
+async function saveClientNote() { const clientId = document.getElementById('noteClientSelect').value, note = document.getElementById('clientNote').value; if (!clientId) { showToast('Выберите клиента', 'error'); return; } const notes = JSON.parse(localStorage.getItem(`client_note_${currentMasterId}`) || '{}'); notes[clientId] = note; localStorage.setItem(`client_note_${currentMasterId}`, JSON.stringify(notes)); showToast('Заметка сохранена', 'success'); }
+let currentNoteClient = null;
+function openClientNote(clientId, clientName) { currentNoteClient = clientId; document.getElementById('modalNoteText').value = ''; document.getElementById('noteModal').classList.add('active'); const notes = JSON.parse(localStorage.getItem(`client_note_${currentMasterId}`) || '{}'); document.getElementById('modalNoteText').value = notes[clientId] || ''; }
+function closeNoteModal() { document.getElementById('noteModal').classList.remove('active'); currentNoteClient = null; }
+async function saveModalNote() { const note = document.getElementById('modalNoteText').value; if (!currentNoteClient) return; const notes = JSON.parse(localStorage.getItem(`client_note_${currentMasterId}`) || '{}'); notes[currentNoteClient] = note; localStorage.setItem(`client_note_${currentMasterId}`, JSON.stringify(notes)); showToast('Заметка сохранена', 'success'); closeNoteModal(); await loadClientNote(currentNoteClient); }
+
+// ==================== КОРРЕКЦИИ ====================
+function getCorrectionStatusText(status) {
+    const statuses = {
+        'pending': 'Ожидает',
+        'approved': 'Одобрена',
+        'rejected': 'Отклонена',
+        'completed': 'Выполнена'
+    };
+    return statuses[status] || status;
+}
+
+function escapeHtml(text) {
+    if (!text) return '';
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+async function loadCorrections() {
+    const container = document.getElementById('correctionsList');
+    container.innerHTML = '<div class="loader"></div>';
+    const token = localStorage.getItem('token');
+    
+    try {
+        const response = await fetch('http://localhost/tattoo-studio/api/master/corrections.php', {
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+        }
+        
+        const result = await response.json();
+        
+        if (result.success && result.data && result.data.length > 0) {
+            container.innerHTML = result.data.map(req => `
+                <div class="booking-card">
+                    <div class="booking-header">
+                        <span class="booking-date">${new Date(req.created_at).toLocaleString()}</span>
+                        <span class="booking-status status-correction">${getCorrectionStatusText(req.status)}</span>
+                    </div>
+                    <div><strong>Клиент:</strong> ${escapeHtml(req.client_name) || '—'}</div>
+                    <div><strong>Описание:</strong> ${escapeHtml(req.description)}</div>
+                    <div><strong>Исходная запись:</strong> ${req.booking_date ? new Date(req.booking_date).toLocaleString() : '—'}</div>
+                    ${req.preferred_date ? `<div><strong>Желаемая дата:</strong> ${new Date(req.preferred_date).toLocaleString()}</div>` : ''}
+                    ${req.status === 'pending' ? `
+                        <div class="booking-actions" style="margin-top: 0.8rem;">
+                            <button class="btn-primary" onclick="updateCorrectionStatus(${req.id}, 'approved')">✓ Одобрить</button>
+                            <button class="btn-secondary" onclick="updateCorrectionStatus(${req.id}, 'rejected')">✗ Отклонить</button>
+                        </div>
+                    ` : ''}
+                    ${req.status === 'approved' ? `
+                        <div class="booking-actions" style="margin-top: 0.8rem;">
+                            <button class="btn-primary" onclick="updateCorrectionStatus(${req.id}, 'completed')">✓ Выполнено</button>
+                        </div>
+                    ` : ''}
+                </div>
+            `).join('');
+        } else {
+            container.innerHTML = '<div class="empty-state">Нет заявок на коррекцию</div>';
+        }
+    } catch(e) {
+        console.error('Error loading corrections:', e);
+        container.innerHTML = `<div class="empty-state" style="color: var(--error);">Ошибка загрузки: ${e.message}</div>`;
+    }
+}
+
+async function updateCorrectionStatus(requestId, status) {
+    const token = localStorage.getItem('token');
+    
+    try {
+        const response = await fetch('http://localhost/tattoo-studio/api/master/update-correction.php', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify({ request_id: requestId, status: status })
+        });
+        const result = await response.json();
+        
+        if (result.success) {
+            showToast('Статус обновлён', 'success');
+            loadCorrections();
+            loadMasterStats();
+        } else {
+            showToast(result.error || 'Ошибка', 'error');
+        }
+    } catch(e) { console.error(e); }
+}
+
+function loadNotifications() { const stored = localStorage.getItem(`notifications_${currentMasterId}`); notifications = stored ? JSON.parse(stored) : []; updateNotificationsUI(); updateNotificationBadge(); }
+function updateNotificationsUI() { const container = document.getElementById('notificationsList'); if (!notifications || notifications.length === 0) { container.innerHTML = '<div class="empty-state">Нет уведомлений</div>'; return; } container.innerHTML = notifications.map(notif => `<div class="notification-item ${notif.is_read ? '' : 'unread'}" onclick="markNotificationRead(${notif.id})"><div style="font-size: 0.8rem;">${notif.message}</div><div style="font-size: 0.6rem; color: var(--text-muted); margin-top: 0.2rem;">${formatDate(notif.created_at)}</div></div>`).join(''); }
+function updateNotificationBadge() { const unreadCount = notifications.filter(n => !n.is_read).length; const badge = document.getElementById('notificationBadge'); if (unreadCount > 0) { badge.textContent = unreadCount > 9 ? '9+' : unreadCount; badge.style.display = 'block'; } else { badge.style.display = 'none'; } }
+function markNotificationRead(notificationId) { const notif = notifications.find(n => n.id === notificationId); if (notif) notif.is_read = true; localStorage.setItem(`notifications_${currentMasterId}`, JSON.stringify(notifications)); updateNotificationsUI(); updateNotificationBadge(); }
+function markAllNotificationsRead() { notifications.forEach(n => n.is_read = true); localStorage.setItem(`notifications_${currentMasterId}`, JSON.stringify(notifications)); updateNotificationsUI(); updateNotificationBadge(); }
+
+function initChart() {
+    const ctx = document.getElementById('revenueChart').getContext('2d');
+    revenueChart = new Chart(ctx, { type: 'line', data: { labels: ['Янв', 'Фев', 'Мар', 'Апр', 'Май', 'Июн', 'Июл', 'Авг', 'Сен', 'Окт', 'Ноя', 'Дек'], datasets: [{ label: 'Выручка (₽)', data: [0,0,0,0,0,0,0,0,0,0,0,0], borderColor: '#E65100', backgroundColor: 'rgba(230, 81, 0, 0.1)', borderWidth: 2, fill: true, tension: 0.4, pointBackgroundColor: '#E65100', pointBorderColor: '#fff', pointRadius: 4, pointHoverRadius: 6 }] }, options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { labels: { color: '#B0B0B0' } } }, scales: { y: { grid: { color: '#222222' }, ticks: { color: '#B0B0B0' } }, x: { grid: { color: '#222222' }, ticks: { color: '#B0B0B0' } } } } });
+}
+
+function setupTabs() {
+    document.querySelectorAll('.tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const tab = btn.dataset.tab;
+            document.querySelectorAll('.tab-content').forEach(content => content.style.display = 'none');
+            document.getElementById(`${tab}Tab`).style.display = 'block';
+            document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            if (tab === 'schedule') loadSchedule();
+            if (tab === 'bookings') loadBookings();
+            if (tab === 'corrections') loadCorrections();
+            if (tab === 'portfolio') loadMyPortfolio();
+            if (tab === 'slots') loadSlots();
+            if (tab === 'reviews') loadReviews();
+            if (tab === 'finance') loadFinanceStats();
+            if (tab === 'settings') { loadMyStyles(); updateClientSelect(); }
+        });
+    });
+}
+
+function updateAuthLink() {
+    const token = localStorage.getItem('token');
+    const authLink = document.getElementById('authLink');
+    const chatLink = document.getElementById('chatLink');
+    if (token) {
+        document.body.classList.add('authorized');
+        try {
+            const userData = JSON.parse(atob(token));
+            if (userData.role === 'admin') { authLink.innerHTML = '<i class="fas fa-crown"></i>'; authLink.href = 'admin-panel.html'; }
+            else if (userData.role === 'master') { authLink.innerHTML = '<i class="fas fa-brush"></i>'; authLink.href = 'master-panel.html'; }
+            else { authLink.innerHTML = '<i class="fas fa-user"></i>'; authLink.href = 'profile.html'; }
+            if (chatLink) { chatLink.style.display = 'block'; updateUnreadCount(); }
+        } catch(e) { authLink.innerHTML = '<i class="fas fa-user"></i>'; authLink.href = 'login.html'; }
+    } else {
+        document.body.classList.remove('authorized');
+        authLink.innerHTML = '<i class="fas fa-user"></i>'; authLink.href = 'login.html';
+        if (chatLink) chatLink.style.display = 'none';
+    }
+}
+
+function handleNavbarScroll() { const navbar = document.getElementById('navbar'); if (window.scrollY > 50) navbar.classList.add('scrolled'); else navbar.classList.remove('scrolled'); }
+function handleScrollTop() { const btn = document.getElementById('scrollTopBtn'); if (window.scrollY > 300) btn.classList.add('active'); else btn.classList.remove('active'); }
+function initBurgerMenu() { const burger = document.getElementById('burger'); const navMenu = document.getElementById('navMenu'); if (burger) { burger.addEventListener('click', () => { burger.classList.toggle('active'); navMenu.classList.toggle('active'); document.body.style.overflow = navMenu.classList.contains('active') ? 'hidden' : ''; }); } document.querySelectorAll('.nav-menu a').forEach(link => { link.addEventListener('click', () => { burger?.classList.remove('active'); navMenu?.classList.remove('active'); document.body.style.overflow = ''; }); }); }
+function checkFadeUp() { document.querySelectorAll('.fade-up').forEach(el => { const rect = el.getBoundingClientRect(); if (rect.top < window.innerHeight - 100) el.classList.add('visible'); }); }
+
+document.addEventListener('DOMContentLoaded', async () => {
+    initChart();
+    await loadMasterProfile();
+    await loadMasterStats();
+    await loadSchedule();
+    await loadStyles();
+    await loadBodyParts();
+    loadNotifications();
+    setupAvatarUpload();
+    setupFileUpload();
+    setupTabs();
+    document.getElementById('deleteAvatarBtn')?.addEventListener('click', deleteAvatar);
+    document.getElementById('addSlotBtn')?.addEventListener('click', addSlot);
+    document.getElementById('requestNewStyleBtn')?.addEventListener('click', requestNewStyle);
+    document.getElementById('requestRateChangeBtn')?.addEventListener('click', requestRateChange);
+    document.getElementById('saveClientNoteBtn')?.addEventListener('click', saveClientNote);
+    document.getElementById('exportPdfBtn')?.addEventListener('click', exportToPDF);
+    document.getElementById('exportExcelBtn')?.addEventListener('click', exportToExcel);
+    document.getElementById('financePeriod')?.addEventListener('change', (e) => loadFinanceStats(e.target.value));
+    const notificationsIcon = document.getElementById('notificationsIcon');
+    const notificationsPanel = document.getElementById('notificationsPanel');
+    notificationsIcon?.addEventListener('click', (e) => { e.stopPropagation(); notificationsPanel.classList.toggle('active'); });
+    document.addEventListener('click', (e) => { if (!notificationsPanel.contains(e.target) && e.target !== notificationsIcon) { notificationsPanel.classList.remove('active'); } });
+    document.getElementById('scrollTopBtn')?.addEventListener('click', () => { window.scrollTo({ top: 0, behavior: 'smooth' }); });
+    updateAuthLink();
+    initBurgerMenu();
+    window.addEventListener('scroll', () => { handleNavbarScroll(); handleScrollTop(); checkFadeUp(); });
+    checkFadeUp();
+    setInterval(() => { if (localStorage.getItem('token')) updateUnreadCount(); }, 10000);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,1343 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Портфолио | TATTOO STUDIO</title>
+    <meta name="description" content="Портфолио лучших тату-мастеров Москвы. Реализм, графика, олдскул, минимализм и другие стили.">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Все стили остаются без изменений, кроме удаления .notification-badge */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-dark: #0a0a0a;
+            --bg-card: #111111;
+            --bg-elevated: #1a1a1a;
+            --accent: #E65100;
+            --accent-hover: #FF6D00;
+            --accent-glow: rgba(230, 81, 0, 0.3);
+            --text-primary: #FFFFFF;
+            --text-secondary: #B0B0B0;
+            --text-muted: #6B6B6B;
+            --border: #222222;
+            --success: #00C853;
+            --error: #D32F2F;
+            --warning: #FFC107;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* ===== НАВБАР - ЦЕНТРИРОВАННЫЙ ===== */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            padding: 1.5rem 2rem;
+            transition: var(--transition);
+        }
+
+        .navbar.scrolled {
+            padding: 0.8rem 2rem;
+            background: rgba(10, 10, 10, 0.95);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        .nav-menu {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 2rem;
+            list-style: none;
+            background: rgba(20, 20, 20, 0.8);
+            backdrop-filter: blur(12px);
+            padding: 0.8rem 2rem;
+            border-radius: 60px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            transition: var(--transition);
+        }
+
+        .navbar.scrolled .nav-menu {
+            background: rgba(10, 10, 10, 0.95);
+            padding: 0.6rem 1.8rem;
+        }
+
+        .nav-menu li a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.9rem;
+            transition: var(--transition);
+            padding: 0.5rem 0;
+            position: relative;
+        }
+
+        .nav-menu li a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--accent);
+            transition: width 0.3s ease;
+        }
+
+        .nav-menu li a:hover::after,
+        .nav-menu li a.active::after {
+            width: 100%;
+        }
+
+        .nav-menu li a:hover,
+        .nav-menu li a.active {
+            color: var(--accent);
+        }
+
+        .nav-logo {
+            position: absolute;
+            left: 0;
+            font-size: 1.4rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #fff 0%, var(--accent) 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-decoration: none;
+        }
+
+        .nav-right {
+            position: absolute;
+            right: 0;
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .nav-icon {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            width: 38px;
+            height: 38px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition);
+            color: var(--text-secondary);
+            text-decoration: none;
+        }
+
+        .nav-icon:hover {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: white;
+        }
+
+        .burger {
+            display: none;
+            flex-direction: column;
+            cursor: pointer;
+            background: none;
+            border: none;
+            padding: 0.5rem;
+            z-index: 1001;
+        }
+
+        .burger span {
+            width: 24px;
+            height: 2px;
+            background: var(--text-primary);
+            margin: 3px 0;
+            transition: 0.3s;
+            border-radius: 2px;
+        }
+
+        @media (max-width: 768px) {
+            .navbar { padding: 1rem; }
+            .nav-logo { position: relative; font-size: 1.2rem; }
+            .nav-container { justify-content: space-between; }
+            .nav-menu {
+                position: fixed;
+                top: 0;
+                right: -100%;
+                width: 280px;
+                height: 100vh;
+                flex-direction: column;
+                justify-content: flex-start;
+                padding: 5rem 1.5rem 2rem;
+                gap: 1.5rem;
+                border-radius: 0;
+                background: #0a0a0a;
+                transition: right 0.3s ease;
+                align-items: flex-start;
+            }
+            .nav-menu.active { right: 0; }
+            .burger { display: flex; }
+            .burger.active span:nth-child(1) { transform: rotate(45deg) translate(5px, 5px); }
+            .burger.active span:nth-child(2) { opacity: 0; }
+            .burger.active span:nth-child(3) { transform: rotate(-45deg) translate(7px, -6px); }
+            .nav-right { position: static; }
+        }
+
+        /* Контент */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 7rem 2rem 4rem;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .section-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .accent-line {
+            width: 60px;
+            height: 3px;
+            background: var(--accent);
+            margin: 1rem auto 0;
+        }
+
+        .filter-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            justify-content: center;
+            margin-bottom: 2rem;
+        }
+
+        .filter-btn {
+            padding: 0.6rem 1.2rem;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: 40px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 0.85rem;
+        }
+
+        .filter-btn:hover,
+        .filter-btn.active {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+
+        .search-bar {
+            max-width: 400px;
+            margin: 0 auto 2rem;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 0.85rem 1.2rem;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: 40px;
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            transition: var(--transition);
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+
+        .portfolio-feed {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .post {
+            background: var(--bg-elevated);
+            border-radius: 20px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            transition: var(--transition);
+        }
+
+        .post:hover {
+            transform: translateY(-3px);
+            border-color: var(--accent);
+        }
+
+        .post-header {
+            padding: 1rem 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            cursor: pointer;
+        }
+
+        .post-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent), var(--accent-hover));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+            overflow: hidden;
+            color: white;
+        }
+
+        .post-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .post-author-info {
+            flex: 1;
+        }
+
+        .post-author {
+            font-weight: 700;
+            margin-bottom: 0.2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .master-rating {
+            font-size: 0.7rem;
+            color: var(--warning);
+        }
+
+        .post-meta {
+            display: flex;
+            gap: 0.75rem;
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+
+        .post-media {
+            width: 100%;
+            max-height: 600px;
+            object-fit: contain;
+            cursor: pointer;
+            background: #000;
+        }
+
+        .post-media video {
+            width: 100%;
+            max-height: 600px;
+            background: #000;
+        }
+
+        .post-actions {
+            padding: 0.75rem 1rem;
+            display: flex;
+            gap: 1.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .action-btn {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.85rem;
+            padding: 0.4rem 0.8rem;
+            border-radius: 8px;
+        }
+
+        .action-btn:hover {
+            color: var(--accent);
+            background: rgba(230, 81, 0, 0.1);
+        }
+
+        .action-btn.active {
+            color: var(--accent);
+        }
+
+        .post-description {
+            padding: 1rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        .post-tags {
+            padding: 0 1rem 1rem;
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .tag {
+            font-size: 0.7rem;
+            padding: 0.2rem 0.7rem;
+            background: var(--bg-dark);
+            border-radius: 20px;
+            color: var(--accent);
+            border: 1px solid var(--border);
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            opacity: 0;
+            visibility: hidden;
+            transition: var(--transition);
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-image {
+            max-width: 90%;
+            max-height: 90%;
+            object-fit: contain;
+        }
+
+        .master-profile-card {
+            background: var(--bg-elevated);
+            border-radius: 20px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            border: 1px solid var(--border);
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .master-avatar-large {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent), var(--accent-hover));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: bold;
+            color: white;
+            overflow: hidden;
+        }
+
+        .master-avatar-large img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .master-info-large {
+            flex: 1;
+        }
+
+        .master-name-large {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 0.3rem;
+        }
+
+        .master-specialization-large {
+            color: var(--accent);
+            margin-bottom: 0.5rem;
+        }
+
+        .master-rating-large {
+            color: var(--warning);
+            font-size: 0.85rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .btn-chat {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 0.6rem 1.2rem;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn-chat:hover {
+            background: var(--accent-hover);
+            transform: translateY(-2px);
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            padding: 0.5rem 1rem;
+            border-radius: 30px;
+            cursor: pointer;
+            margin-bottom: 1.5rem;
+            transition: var(--transition);
+        }
+
+        .back-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .load-more-btn {
+            text-align: center;
+            margin-top: 2rem;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--accent);
+            color: var(--accent);
+            padding: 0.7rem 1.5rem;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-weight: 600;
+        }
+
+        .btn-outline:hover {
+            background: var(--accent);
+            color: white;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: var(--text-muted);
+        }
+
+        .loader {
+            width: 48px;
+            height: 48px;
+            border: 3px solid var(--border);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 2rem auto;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .toast-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1100;
+        }
+
+        .toast {
+            background: var(--bg-elevated);
+            border-left: 4px solid var(--accent);
+            border-radius: 8px;
+            padding: 1rem 1.5rem;
+            margin-top: 0.5rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            animation: slideIn 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .toast.success { border-left-color: var(--success); }
+        .toast.error { border-left-color: var(--error); }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .fade-up {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.6s ease;
+        }
+
+        .fade-up.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .footer {
+            background: var(--bg-elevated);
+            border-top: 1px solid var(--border);
+            padding: 3rem 2rem 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+        }
+
+        .footer-logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #fff, var(--accent));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .footer-links h4 {
+            margin-bottom: 1rem;
+            font-size: 1rem;
+        }
+
+        .footer-links a {
+            display: block;
+            color: var(--text-secondary);
+            text-decoration: none;
+            margin-bottom: 0.5rem;
+            font-size: 0.85rem;
+            transition: var(--transition);
+        }
+
+        .footer-links a:hover {
+            color: var(--accent);
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 2rem;
+            margin-top: 2rem;
+            border-top: 1px solid var(--border);
+            color: var(--text-muted);
+            font-size: 0.8rem;
+        }
+
+        .scroll-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 45px;
+            height: 45px;
+            background: var(--accent);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            opacity: 0;
+            visibility: hidden;
+            transition: var(--transition);
+            z-index: 99;
+            border: none;
+            color: white;
+        }
+
+        .scroll-top.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .scroll-top:hover {
+            transform: translateY(-3px);
+            background: var(--accent-hover);
+        }
+    </style>
+</head>
+<body>
+
+<!-- НАВБАР -->
+<nav class="navbar" id="navbar">
+    <div class="nav-container">
+        <a href="index.html" class="nav-logo">TATTOO</a>
+        <ul class="nav-menu" id="navMenu">
+            <li><a href="index.html">Главная</a></li>
+            <li><a href="portfolio.html" class="active">Портфолио</a></li>
+            <li><a href="calculator.html">Калькулятор</a></li>
+            <li><a href="booking.html">Запись</a></li>
+            <li><a href="chat.html" id="chatLink">Чаты</a></li>
+        </ul>
+        <div class="nav-right">
+            <a href="login.html" class="nav-icon" id="authLink"><i class="fas fa-user"></i></a>
+            <div class="burger" id="burger"><span></span><span></span><span></span></div>
+        </div>
+    </div>
+</nav>
+
+<!-- ОСНОВНОЙ КОНТЕНТ -->
+<main>
+    <div class="container">
+        <div id="mainView">
+            <div class="section-header fade-up">
+                <h1 class="section-title">Портфолио работ</h1>
+                <div class="accent-line"></div>
+                <p class="section-subtitle" style="color: var(--text-secondary); margin-top: 1rem;">Работы наших мастеров — нажмите на имя мастера, чтобы увидеть все его работы</p>
+            </div>
+
+            <div class="search-bar fade-up">
+                <input type="text" class="search-input" id="searchInput" placeholder="Поиск по описанию или мастеру...">
+            </div>
+
+            <div class="filter-bar fade-up" id="filterBar">
+                <button class="filter-btn active" data-filter="all">Все работы</button>
+            </div>
+
+            <div class="portfolio-feed" id="portfolioFeed">
+                <div class="loader"></div>
+            </div>
+
+            <div class="load-more-btn" id="loadMoreBtn" style="display: none;">
+                <button class="btn-outline" onclick="loadMore()">Загрузить ещё</button>
+            </div>
+        </div>
+
+        <div id="masterView" style="display: none;">
+            <button class="back-btn" id="backToMainBtn"><i class="fas fa-arrow-left"></i> Назад к портфолио</button>
+            <div id="masterProfileContainer"></div>
+            <div id="masterPortfolioContainer"></div>
+        </div>
+    </div>
+</main>
+
+<!-- ФУТЕР -->
+<footer class="footer">
+    <div class="footer-content">
+        <div>
+            <div class="footer-logo">TATTOO STUDIO</div>
+            <p style="color: var(--text-secondary); margin-top: 0.5rem;">Премиальная тату-студия</p>
+        </div>
+        <div class="footer-links">
+            <h4>Навигация</h4>
+            <a href="index.html">Главная</a>
+            <a href="portfolio.html">Портфолио</a>
+            <a href="calculator.html">Калькулятор</a>
+            <a href="booking.html">Запись</a>
+        </div>
+        <div class="footer-links">
+            <h4>Контакты</h4>
+            <a href="#">Москва, ул. Тверская 15</a>
+            <a href="tel:+79991234567">+7 (999) 123-45-67</a>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <p>© 2024 TATTOO STUDIO. Все права защищены.</p>
+    </div>
+</footer>
+
+<button class="scroll-top" id="scrollTopBtn"><i class="fas fa-arrow-up"></i></button>
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+// ==================== ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ ====================
+let currentFilter = 'all';
+let currentSearch = '';
+let currentOffset = 0;
+let isLoading = false;
+let hasMore = true;
+let favoritesSet = new Set();
+let currentUser = null;
+let currentMasterId = null;
+
+const token = localStorage.getItem('token');
+if (token) {
+    try {
+        currentUser = JSON.parse(atob(token));
+    } catch(e) {}
+}
+
+// ==================== ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ====================
+function showToast(message, type) {
+    const container = document.getElementById('toastContainer');
+    const toast = document.createElement('div');
+    toast.className = `toast ${type}`;
+    toast.innerHTML = `<span>${message}</span><button class="toast-close" onclick="this.parentElement.remove()" style="background:none; border:none; color:var(--text-muted); cursor:pointer;">×</button>`;
+    container.appendChild(toast);
+    setTimeout(() => toast.remove(), 3000);
+}
+
+function formatDate(dateString) {
+    const date = new Date(dateString);
+    const now = new Date();
+    const diff = Math.floor((now - date) / (1000 * 60 * 60 * 24));
+    if (diff === 0) return 'сегодня';
+    if (diff === 1) return 'вчера';
+    if (diff < 7) return `${diff} дня назад`;
+    return date.toLocaleDateString('ru-RU');
+}
+
+function isVideo(url, fileType) {
+    if (fileType === 'video') return true;
+    if (!url) return false;
+    const videoExtensions = ['.mp4', '.webm', '.mov', '.avi', '.mkv'];
+    const lowerUrl = url.toLowerCase();
+    return videoExtensions.some(ext => lowerUrl.includes(ext));
+}
+
+function openImageModal(imageUrl) {
+    const modal = document.createElement('div');
+    modal.className = 'modal-overlay';
+    modal.innerHTML = `<img src="${imageUrl}" class="modal-image" alt="Preview">`;
+    modal.addEventListener('click', () => modal.remove());
+    document.body.appendChild(modal);
+    setTimeout(() => modal.classList.add('active'), 10);
+}
+
+function getRatingStars(rating) {
+    if (!rating || rating === 0) return 'Нет отзывов';
+    const fullStars = Math.floor(rating);
+    const halfStar = rating % 1 >= 0.5;
+    const emptyStars = 5 - fullStars - (halfStar ? 1 : 0);
+    return '★'.repeat(fullStars) + (halfStar ? '½' : '') + '☆'.repeat(emptyStars) + ' ' + rating.toFixed(1);
+}
+
+// ==================== ЗАГРУЗКА ФИЛЬТРОВ ====================
+async function loadFilters() {
+    try {
+        const response = await fetch('http://localhost/tattoo-studio/api/public/styles.php');
+        const result = await response.json();
+        
+        if (result.success && result.data && result.data.length > 0) {
+            const filterBar = document.getElementById('filterBar');
+            result.data.forEach(style => {
+                const btn = document.createElement('button');
+                btn.className = 'filter-btn';
+                btn.dataset.filter = style.id;
+                btn.textContent = style.name;
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    currentFilter = btn.dataset.filter;
+                    resetAndLoad();
+                });
+                filterBar.appendChild(btn);
+            });
+        }
+    } catch(e) {
+        console.error('Error loading filters:', e);
+    }
+}
+
+// ==================== ЗАГРУЗКА ИЗБРАННОГО ====================
+async function loadFavorites() {
+    if (!token || currentUser?.role !== 'client') return;
+    
+    try {
+        const response = await fetch('http://localhost/tattoo-studio/api/client/favorites.php', {
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const result = await response.json();
+        
+        if (result.success && result.data) {
+            favoritesSet.clear();
+            result.data.forEach(item => {
+                favoritesSet.add(item.id);
+            });
+        }
+    } catch(e) {
+        console.error('Error loading favorites:', e);
+    }
+}
+
+// ==================== ДОБАВЛЕНИЕ В ИЗБРАННОЕ ====================
+async function addToFavorites(portfolioId, button) {
+    if (!token) {
+        showToast('Войдите в аккаунт, чтобы добавлять в избранное', 'error');
+        setTimeout(() => { window.location.href = 'login.html'; }, 1500);
+        return;
+    }
+    
+    if (currentUser?.role !== 'client') {
+        showToast('Только клиенты могут добавлять в избранное', 'error');
+        return;
+    }
+    
+    if (button) {
+        button.disabled = true;
+        button.style.opacity = '0.6';
+    }
+    
+    try {
+        const response = await fetch('http://localhost/tattoo-studio/api/client/favorites.php', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify({ portfolio_id: portfolioId })
+        });
+        const result = await response.json();
+        
+        if (result.success) {
+            favoritesSet.add(portfolioId);
+            if (button) {
+                const span = button.querySelector('span');
+                if (span) span.textContent = 'В избранном';
+                button.classList.add('active');
+                button.disabled = false;
+                button.style.opacity = '1';
+            }
+            showToast('Добавлено в избранное', 'success');
+        } else {
+            if (button) {
+                button.disabled = false;
+                button.style.opacity = '1';
+            }
+            showToast(result.message || result.error || 'Ошибка', 'error');
+        }
+    } catch(e) {
+        console.error('Error adding to favorites:', e);
+        if (button) {
+            button.disabled = false;
+            button.style.opacity = '1';
+        }
+        showToast('Ошибка при добавлении', 'error');
+    }
+}
+
+async function removeFromFavorites(portfolioId, button) {
+    try {
+        const response = await fetch('http://localhost/tattoo-studio/api/client/favorites.php', {
+            method: 'DELETE',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify({ portfolio_id: portfolioId })
+        });
+        const result = await response.json();
+        
+        if (result.success) {
+            favoritesSet.delete(portfolioId);
+            if (button) {
+                const span = button.querySelector('span');
+                if (span) span.textContent = 'В избранное';
+                button.classList.remove('active');
+            }
+            showToast('Удалено из избранного', 'success');
+        } else {
+            showToast(result.error || 'Ошибка', 'error');
+        }
+    } catch(e) {
+        console.error('Error removing from favorites:', e);
+        showToast('Ошибка при удалении', 'error');
+    }
+}
+
+function toggleFavorite(portfolioId, button) {
+    if (favoritesSet.has(portfolioId)) {
+        removeFromFavorites(portfolioId, button);
+    } else {
+        addToFavorites(portfolioId, button);
+    }
+}
+
+// ==================== ЗАГРУЗКА ПОРТФОЛИО ====================
+async function loadPortfolio(reset = true) {
+    if (isLoading) return;
+    isLoading = true;
+    
+    if (reset) {
+        currentOffset = 0;
+        hasMore = true;
+        document.getElementById('portfolioFeed').innerHTML = '<div class="loader"></div>';
+        document.getElementById('loadMoreBtn').style.display = 'none';
+    }
+    
+    try {
+        let url = `http://localhost/tattoo-studio/api/public/portfolio.php?t=${Date.now()}&limit=10&offset=${currentOffset}`;
+        if (currentFilter !== 'all') url += `&style_id=${currentFilter}`;
+        if (currentSearch) url += `&search=${encodeURIComponent(currentSearch)}`;
+        
+        const response = await fetch(url);
+        const result = await response.json();
+        
+        if (result.success && result.data) {
+            if (reset) document.getElementById('portfolioFeed').innerHTML = '';
+            
+            if (result.data.length === 0 && reset) {
+                document.getElementById('portfolioFeed').innerHTML = '<div class="empty-state">Нет работ в портфолио</div>';
+                hasMore = false;
+            } else {
+                result.data.forEach(item => {
+                    const isFav = favoritesSet.has(item.id);
+                    const isVideoFile = isVideo(item.image_url, item.file_type);
+                    const imageUrl = item.image_url || '';
+                    let avatarUrl = item.master_avatar || '';
+                    const masterName = item.master_name || 'Мастер';
+                    const masterRating = item.master_rating || 0;
+                    
+                    if (avatarUrl && !avatarUrl.startsWith('http')) avatarUrl = 'http://localhost' + avatarUrl;
+                    
+                    const post = document.createElement('div');
+                    post.className = 'post fade-up';
+                    post.innerHTML = `
+                        <div class="post-header" data-master-id="${item.master_id}" data-master-name="${masterName}">
+                            <div class="post-avatar">${avatarUrl ? `<img src="${avatarUrl}" alt="avatar">` : masterName.charAt(0)}</div>
+                            <div class="post-author-info">
+                                <div class="post-author">
+                                    ${masterName}
+                                    <span class="master-rating">${getRatingStars(masterRating)}</span>
+                                </div>
+                                <div class="post-meta">
+                                    <span>${formatDate(item.created_at)}</span>
+                                    <span>•</span>
+                                    <span>${item.style_name || 'Стиль'}</span>
+                                </div>
+                            </div>
+                        </div>
+                        ${isVideoFile ? 
+                            `<video class="post-media" controls src="${imageUrl}"></video>` :
+                            `<img class="post-media" src="${imageUrl}" alt="${item.description || 'Татуировка'}" loading="lazy">`
+                        }
+                        <div class="post-actions">
+                            <button class="action-btn like-btn ${isFav ? 'active' : ''}" onclick="event.stopPropagation(); toggleFavorite(${item.id}, this)">
+                                <i class="fas fa-heart"></i> <span>${isFav ? 'В избранном' : 'В избранное'}</span>
+                            </button>
+                        </div>
+                        ${item.description ? `<div class="post-description">${item.description}</div>` : ''}
+                        <div class="post-tags">
+                            <span class="tag">${item.style_name || 'Стиль'}</span>
+                            <span class="tag">${item.body_part_name || 'Часть тела'}</span>
+                        </div>
+                    `;
+                    
+                    const header = post.querySelector('.post-header');
+                    header.addEventListener('click', (e) => {
+                        if (e.target.closest('.like-btn')) return;
+                        showMasterProfile(item.master_id, masterName);
+                    });
+                    
+                    const media = post.querySelector('.post-media');
+                    if (media && !isVideoFile) {
+                        media.addEventListener('click', (e) => {
+                            e.stopPropagation();
+                            openImageModal(imageUrl);
+                        });
+                    }
+                    
+                    document.getElementById('portfolioFeed').appendChild(post);
+                });
+                
+                hasMore = result.data.length === 10;
+                if (hasMore) {
+                    currentOffset += 10;
+                    document.getElementById('loadMoreBtn').style.display = 'block';
+                } else {
+                    document.getElementById('loadMoreBtn').style.display = 'none';
+                }
+            }
+        } else {
+            if (reset) document.getElementById('portfolioFeed').innerHTML = '<div class="empty-state" style="color: var(--error);">Ошибка загрузки портфолио</div>';
+        }
+    } catch(e) {
+        console.error('Error loading portfolio:', e);
+        if (reset) document.getElementById('portfolioFeed').innerHTML = '<div class="empty-state" style="color: var(--error);">Ошибка соединения с сервером</div>';
+    }
+    
+    isLoading = false;
+    setTimeout(checkFadeUp, 100);
+}
+
+// ==================== ПРОФИЛЬ МАСТЕРА ====================
+async function showMasterProfile(masterId, masterName) {
+    currentMasterId = masterId;
+    document.getElementById('mainView').style.display = 'none';
+    document.getElementById('masterView').style.display = 'block';
+    
+    const profileContainer = document.getElementById('masterProfileContainer');
+    const portfolioContainer = document.getElementById('masterPortfolioContainer');
+    
+    profileContainer.innerHTML = '<div class="loader"></div>';
+    portfolioContainer.innerHTML = '<div class="loader"></div>';
+    
+    try {
+        const response = await fetch(`http://localhost/tattoo-studio/api/public/masters.php?master_id=${masterId}`);
+        const result = await response.json();
+        
+        if (result.success && result.data) {
+            const master = Array.isArray(result.data) ? result.data[0] : result.data;
+            let avatarUrl = master.avatar_url || '';
+            if (avatarUrl && !avatarUrl.startsWith('http')) avatarUrl = 'http://localhost' + avatarUrl;
+            
+            profileContainer.innerHTML = `
+                <div class="master-profile-card">
+                    <div class="master-avatar-large">${avatarUrl ? `<img src="${avatarUrl}" alt="${master.full_name}">` : master.full_name.charAt(0)}</div>
+                    <div class="master-info-large">
+                        <div class="master-name-large">${master.full_name}</div>
+                        <div class="master-specialization-large">${master.specialization || 'Мастер татуировки'}</div>
+                        <div class="master-rating-large">${getRatingStars(master.avg_rating)}</div>
+                        <div class="master-rate-large">Часовая ставка: ${master.hourly_rate} ₽/час</div>
+                        ${master.work_styles ? `<div style="margin-top: 0.5rem; font-size: 0.85rem; color: var(--accent);">Стили: ${master.work_styles}</div>` : ''}
+                    </div>
+                    ${token ? `<button class="btn-chat" onclick="startChatWithMaster(${master.id})"><i class="fas fa-comment"></i> Написать мастеру</button>` : ''}
+                </div>
+            `;
+        } else {
+            profileContainer.innerHTML = '<div class="empty-state">Мастер не найден</div>';
+        }
+        
+        const portfolioResponse = await fetch(`http://localhost/tattoo-studio/api/public/portfolio.php?master_id=${masterId}`);
+        const portfolioResult = await portfolioResponse.json();
+        
+        if (portfolioResult.success && portfolioResult.data && portfolioResult.data.length > 0) {
+            portfolioContainer.innerHTML = `
+                <h3 style="margin-bottom: 1rem;">Работы мастера ${masterName}</h3>
+                <div class="portfolio-feed">
+                    ${portfolioResult.data.map(item => {
+                        const isVideoFile = isVideo(item.image_url, item.file_type);
+                        const imageUrl = item.image_url || '';
+                        return `
+                            <div class="post">
+                                ${isVideoFile ? 
+                                    `<video class="post-media" controls src="${imageUrl}"></video>` :
+                                    `<img class="post-media" src="${imageUrl}" alt="${item.description || 'Татуировка'}" onclick="openImageModal('${imageUrl}')">`
+                                }
+                                ${item.description ? `<div class="post-description">${item.description}</div>` : ''}
+                                <div class="post-tags">
+                                    <span class="tag">${item.style_name || 'Стиль'}</span>
+                                    <span class="tag">${item.body_part_name || 'Часть тела'}</span>
+                                </div>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+        } else {
+            portfolioContainer.innerHTML = '<div class="empty-state">У мастера пока нет работ в портфолио</div>';
+        }
+    } catch(e) {
+        console.error('Error loading master profile:', e);
+        profileContainer.innerHTML = '<div class="empty-state">Ошибка загрузки профиля мастера</div>';
+        portfolioContainer.innerHTML = '<div class="empty-state">Ошибка загрузки работ</div>';
+    }
+}
+
+// ==================== ЧАТ С МАСТЕРОМ ====================
+async function startChatWithMaster(masterId) {
+    if (!token) {
+        showToast('Войдите в аккаунт', 'error');
+        setTimeout(() => window.location.href = 'login.html', 1500);
+        return;
+    }
+    
+    try {
+        const response = await fetch('http://localhost/tattoo-studio/api/chat/create-chat.php', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify({ other_user_id: masterId })
+        });
+        
+        const result = await response.json();
+        
+        if (result.success && result.chat_id) {
+            window.location.href = `chat.html?chat_id=${result.chat_id}`;
+        } else {
+            showToast(result.error || 'Ошибка создания чата', 'error');
+        }
+    } catch(e) {
+        console.error('Error:', e);
+        showToast('Ошибка соединения', 'error');
+    }
+}
+
+// ==================== УПРАВЛЕНИЕ ЗАГРУЗКОЙ ====================
+function resetAndLoad() {
+    loadPortfolio(true);
+}
+
+function loadMore() {
+    if (hasMore && !isLoading) loadPortfolio(false);
+}
+
+// ==================== УВЕДОМЛЕНИЯ НА КНОПКЕ "ЧАТЫ" ====================
+async function updateUnreadCount() {
+    const token = localStorage.getItem('token');
+    const chatLink = document.getElementById('chatLink');
+    if (!token || !chatLink) return;
+    
+    try {
+        const response = await fetch('http://localhost/tattoo-studio/api/chat/unread.php', {
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const result = await response.json();
+        if (result.success && result.unread_count > 0) {
+            chatLink.innerHTML = `Чаты <span style="background: var(--accent); border-radius: 12px; padding: 0 6px; margin-left: 5px; font-size: 0.7rem;">${result.unread_count}</span>`;
+        } else {
+            chatLink.innerHTML = 'Чаты';
+        }
+    } catch(e) {
+        chatLink.innerHTML = 'Чаты';
+    }
+}
+
+// ==================== АНИМАЦИИ И UI ====================
+function checkFadeUp() {
+    document.querySelectorAll('.fade-up').forEach(el => {
+        const rect = el.getBoundingClientRect();
+        if (rect.top < window.innerHeight - 100) el.classList.add('visible');
+    });
+}
+
+function updateAuthLink() {
+    const token = localStorage.getItem('token');
+    const authLink = document.getElementById('authLink');
+    const chatLink = document.getElementById('chatLink');
+    
+    if (token) {
+        document.body.classList.add('authorized');
+        try {
+            const userData = JSON.parse(atob(token));
+            if (userData.role === 'admin') {
+                authLink.innerHTML = '<i class="fas fa-crown"></i>';
+                authLink.href = 'admin-panel.html';
+            } else if (userData.role === 'master') {
+                authLink.innerHTML = '<i class="fas fa-brush"></i>';
+                authLink.href = 'master-panel.html';
+            } else {
+                authLink.innerHTML = '<i class="fas fa-user"></i>';
+                authLink.href = 'profile.html';
+            }
+            if (chatLink) {
+                chatLink.style.display = 'block';
+                updateUnreadCount();
+            }
+        } catch(e) {
+            authLink.innerHTML = '<i class="fas fa-user"></i>';
+            authLink.href = 'login.html';
+        }
+    } else {
+        document.body.classList.remove('authorized');
+        authLink.innerHTML = '<i class="fas fa-user"></i>';
+        authLink.href = 'login.html';
+        if (chatLink) chatLink.style.display = 'none';
+    }
+}
+
+function handleNavbarScroll() {
+    const navbar = document.getElementById('navbar');
+    if (window.scrollY > 50) navbar.classList.add('scrolled');
+    else navbar.classList.remove('scrolled');
+}
+
+function handleScrollTop() {
+    const btn = document.getElementById('scrollTopBtn');
+    if (window.scrollY > 300) btn.classList.add('active');
+    else btn.classList.remove('active');
+}
+
+function initBurgerMenu() {
+    const burger = document.getElementById('burger');
+    const navMenu = document.getElementById('navMenu');
+    if (burger) {
+        burger.addEventListener('click', () => {
+            burger.classList.toggle('active');
+            navMenu.classList.toggle('active');
+            document.body.style.overflow = navMenu.classList.contains('active') ? 'hidden' : '';
+        });
+    }
+    document.querySelectorAll('.nav-menu a').forEach(link => {
+        link.addEventListener('click', () => {
+            burger?.classList.remove('active');
+            navMenu?.classList.remove('active');
+            document.body.style.overflow = '';
+        });
+    });
+}
+
+// ==================== ИНИЦИАЛИЗАЦИЯ ====================
+document.addEventListener('DOMContentLoaded', async () => {
+    await loadFilters();
+    await loadFavorites();
+    await loadPortfolio(true);
+    updateAuthLink();
+    initBurgerMenu();
+    
+    document.getElementById('searchInput')?.addEventListener('input', (e) => {
+        clearTimeout(window.searchTimeout);
+        window.searchTimeout = setTimeout(() => {
+            currentSearch = e.target.value;
+            resetAndLoad();
+        }, 500);
+    });
+    
+    document.getElementById('backToMainBtn')?.addEventListener('click', () => {
+        document.getElementById('mainView').style.display = 'block';
+        document.getElementById('masterView').style.display = 'none';
+        resetAndLoad();
+    });
+    
+    document.getElementById('scrollTopBtn')?.addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    
+    window.addEventListener('scroll', () => {
+        handleNavbarScroll();
+        handleScrollTop();
+        checkFadeUp();
+        if (window.innerHeight + window.scrollY >= document.body.offsetHeight - 500) loadMore();
+    });
+    
+    checkFadeUp();
+    
+    setInterval(() => {
+        if (localStorage.getItem('token')) {
+            updateUnreadCount();
+        }
+    }, 10000);
+});
+</script>
+</body>
+</html>

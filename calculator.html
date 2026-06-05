@@ -1,0 +1,1325 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Калькулятор стоимости тату | TATTOO STUDIO</title>
+    <meta name="description" content="Рассчитайте примерную стоимость вашей будущей татуировки">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Все стили остаются без изменений, как в вашем коде */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-dark: #0a0a0a;
+            --bg-card: #111111;
+            --bg-elevated: #1a1a1a;
+            --accent: #E65100;
+            --accent-hover: #FF6D00;
+            --accent-glow: rgba(230, 81, 0, 0.25);
+            --text-primary: #FFFFFF;
+            --text-secondary: #B0B0B0;
+            --text-muted: #6B6B6B;
+            --border: #222222;
+            --success: #00C853;
+            --error: #D32F2F;
+            --transition: all 0.3s ease;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* ===== НАВБАР ===== */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            padding: 1.5rem 2rem;
+            transition: var(--transition);
+        }
+
+        .navbar.scrolled {
+            padding: 0.8rem 2rem;
+            background: rgba(10, 10, 10, 0.95);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        .nav-menu {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 2rem;
+            list-style: none;
+            background: rgba(20, 20, 20, 0.8);
+            backdrop-filter: blur(12px);
+            padding: 0.8rem 2rem;
+            border-radius: 60px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            transition: var(--transition);
+        }
+
+        .navbar.scrolled .nav-menu {
+            background: rgba(10, 10, 10, 0.95);
+            padding: 0.6rem 1.8rem;
+        }
+
+        .nav-menu li a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.9rem;
+            transition: var(--transition);
+            padding: 0.5rem 0;
+            position: relative;
+        }
+
+        .nav-menu li a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--accent);
+            transition: width 0.3s ease;
+        }
+
+        .nav-menu li a:hover::after,
+        .nav-menu li a.active::after {
+            width: 100%;
+        }
+
+        .nav-menu li a:hover,
+        .nav-menu li a.active {
+            color: var(--accent);
+        }
+
+        .nav-logo {
+            position: absolute;
+            left: 0;
+            font-size: 1.4rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #fff 0%, var(--accent) 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-decoration: none;
+        }
+
+        .nav-right {
+            position: absolute;
+            right: 0;
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .nav-icon {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            width: 38px;
+            height: 38px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition);
+            color: var(--text-secondary);
+            text-decoration: none;
+        }
+
+        .nav-icon:hover {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: white;
+        }
+
+        .burger {
+            display: none;
+            flex-direction: column;
+            cursor: pointer;
+            background: none;
+            border: none;
+            padding: 0.5rem;
+            z-index: 1001;
+        }
+
+        .burger span {
+            width: 24px;
+            height: 2px;
+            background: var(--text-primary);
+            margin: 3px 0;
+            transition: 0.3s;
+            border-radius: 2px;
+        }
+
+        @media (max-width: 768px) {
+            .navbar { padding: 1rem; }
+            .nav-logo { position: relative; font-size: 1.2rem; }
+            .nav-container { justify-content: space-between; }
+            .nav-menu {
+                position: fixed;
+                top: 0;
+                right: -100%;
+                width: 280px;
+                height: 100vh;
+                flex-direction: column;
+                justify-content: flex-start;
+                padding: 5rem 1.5rem 2rem;
+                gap: 1.5rem;
+                border-radius: 0;
+                background: #0a0a0a;
+                transition: right 0.3s ease;
+                align-items: flex-start;
+            }
+            .nav-menu.active { right: 0; }
+            .burger { display: flex; }
+            .burger.active span:nth-child(1) { transform: rotate(45deg) translate(5px, 5px); }
+            .burger.active span:nth-child(2) { opacity: 0; }
+            .burger.active span:nth-child(3) { transform: rotate(-45deg) translate(7px, -6px); }
+            .nav-right { position: static; }
+        }
+
+        /* Контент */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 7rem 2rem 4rem;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .section-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .accent-line {
+            width: 60px;
+            height: 3px;
+            background: var(--accent);
+            margin: 1rem auto 0;
+        }
+
+        /* Калькулятор - основной layout */
+        .calculator-wrapper {
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            gap: 2rem;
+        }
+
+        @media (max-width: 968px) {
+            .calculator-wrapper {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Левая панель - форма */
+        .calculator-form {
+            background: var(--bg-elevated);
+            border-radius: 24px;
+            padding: 2rem;
+            border: 1px solid var(--border);
+        }
+
+        .form-group {
+            margin-bottom: 1.8rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.6rem;
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            letter-spacing: 0.5px;
+        }
+
+        .form-label .required {
+            color: var(--accent);
+        }
+
+        select, .form-select {
+            width: 100%;
+            padding: 1rem 1.2rem;
+            background: var(--bg-dark);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: var(--text-primary);
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: var(--transition);
+            appearance: none;
+            background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23E65100' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'></polyline></svg>");
+            background-repeat: no-repeat;
+            background-position: right 1.2rem center;
+        }
+
+        select:focus, .form-select:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+
+        select:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Размер - слайдер */
+        .size-control {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .size-slider {
+            width: 100%;
+            height: 4px;
+            background: var(--border);
+            border-radius: 2px;
+            outline: none;
+        }
+
+        .size-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            background: var(--accent);
+            border-radius: 50%;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .size-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+
+        .size-values {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+
+        .size-input-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: var(--bg-dark);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 0.5rem 1rem;
+        }
+
+        .size-number-input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: var(--text-primary);
+            font-size: 0.95rem;
+            text-align: center;
+        }
+
+        .size-number-input:focus {
+            outline: none;
+        }
+
+        .size-unit {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+        }
+
+        /* Сложность - радиокнопки */
+        .complexity-group {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .complexity-option {
+            flex: 1;
+            position: relative;
+        }
+
+        .complexity-option input {
+            position: absolute;
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .complexity-label {
+            display: block;
+            padding: 0.8rem;
+            background: var(--bg-dark);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+            font-weight: 500;
+            font-size: 0.85rem;
+        }
+
+        .complexity-option input:checked + .complexity-label {
+            border-color: var(--accent);
+            background: rgba(230, 81, 0, 0.1);
+            color: var(--accent);
+        }
+
+        .complexity-label:hover {
+            border-color: var(--accent);
+        }
+
+        /* Правая панель - результат */
+        .result-panel {
+            background: var(--bg-elevated);
+            border-radius: 24px;
+            padding: 2rem;
+            border: 1px solid rgba(230, 81, 0, 0.3);
+            position: sticky;
+            top: 100px;
+            height: fit-content;
+        }
+
+        .result-header {
+            text-align: center;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 1.5rem;
+        }
+
+        .result-header h3 {
+            font-size: 1rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            letter-spacing: 1px;
+        }
+
+        .result-price {
+            font-size: 3rem;
+            font-weight: 800;
+            color: var(--accent);
+            margin-top: 0.5rem;
+        }
+
+        .result-price small {
+            font-size: 1rem;
+            font-weight: normal;
+            color: var(--text-muted);
+        }
+
+        .result-deposit {
+            text-align: center;
+            padding: 1rem;
+            background: rgba(230, 81, 0, 0.08);
+            border-radius: 16px;
+            margin: 1.5rem 0;
+        }
+
+        .result-deposit-label {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .result-deposit-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.6rem 0;
+            border-bottom: 1px dashed var(--border);
+        }
+
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+
+        .detail-label {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+        }
+
+        .detail-value {
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .btn-primary {
+            width: 100%;
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 1rem;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-top: 1rem;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-hover);
+            transform: translateY(-2px);
+        }
+
+        .btn-outline {
+            width: 100%;
+            background: transparent;
+            border: 1.5px solid var(--accent);
+            color: var(--accent);
+            padding: 1rem;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-top: 1rem;
+        }
+
+        .btn-outline:hover {
+            background: var(--accent);
+            color: white;
+        }
+
+        .btn-outline:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Инфо-панель с советами */
+        .info-panel {
+            margin-top: 2rem;
+            background: var(--bg-elevated);
+            border-radius: 16px;
+            padding: 1.5rem;
+            border: 1px solid var(--border);
+        }
+
+        .info-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--accent);
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+        }
+
+        .info-item {
+            text-align: center;
+            padding: 0.8rem;
+            background: var(--bg-dark);
+            border-radius: 12px;
+        }
+
+        .info-item .value {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .info-item .label {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            margin-top: 0.3rem;
+        }
+
+        @media (max-width: 768px) {
+            .info-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .skeleton {
+            background: linear-gradient(90deg, var(--bg-elevated) 25%, var(--bg-dark) 50%, var(--bg-elevated) 75%);
+            background-size: 200% 100%;
+            animation: skeleton-loading 1.5s infinite;
+            border-radius: 8px;
+        }
+
+        @keyframes skeleton-loading {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        .fade-up {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.6s ease;
+        }
+
+        .fade-up.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .toast-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1100;
+        }
+
+        .toast {
+            background: var(--bg-elevated);
+            border-left: 3px solid var(--accent);
+            border-radius: 8px;
+            padding: 0.8rem 1.2rem;
+            margin-top: 0.5rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            animation: slideIn 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            font-size: 0.85rem;
+        }
+
+        .toast.success { border-left-color: var(--success); }
+        .toast.error { border-left-color: var(--error); }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .footer {
+            background: var(--bg-elevated);
+            border-top: 1px solid var(--border);
+            padding: 3rem 2rem 1.5rem;
+            margin-top: 3rem;
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+        }
+
+        .footer-logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #fff, var(--accent));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .footer-links h4 {
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+        }
+
+        .footer-links a {
+            display: block;
+            color: var(--text-secondary);
+            text-decoration: none;
+            margin-bottom: 0.5rem;
+            font-size: 0.8rem;
+            transition: var(--transition);
+        }
+
+        .footer-links a:hover {
+            color: var(--accent);
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 2rem;
+            margin-top: 2rem;
+            border-top: 1px solid var(--border);
+            color: var(--text-muted);
+            font-size: 0.75rem;
+        }
+
+        .scroll-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 42px;
+            height: 42px;
+            background: var(--accent);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            opacity: 0;
+            visibility: hidden;
+            transition: var(--transition);
+            z-index: 99;
+            border: none;
+            color: white;
+        }
+
+        .scroll-top.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .scroll-top:hover {
+            transform: translateY(-3px);
+            background: var(--accent-hover);
+        }
+    </style>
+</head>
+<body>
+
+<!-- НАВБАР -->
+<nav class="navbar" id="navbar">
+    <div class="nav-container">
+        <a href="index.html" class="nav-logo">TATTOO</a>
+        <ul class="nav-menu" id="navMenu">
+            <li><a href="index.html">Главная</a></li>
+            <li><a href="portfolio.html">Портфолио</a></li>
+            <li><a href="calculator.html" class="active">Калькулятор</a></li>
+            <li><a href="booking.html">Запись</a></li>
+            <li><a href="chat.html" id="chatLink">Чаты</a></li>
+        </ul>
+        <div class="nav-right">
+            <a href="login.html" class="nav-icon" id="authLink"><i class="fas fa-user"></i></a>
+            <div class="burger" id="burger"><span></span><span></span><span></span></div>
+        </div>
+    </div>
+</nav>
+
+<!-- ОСНОВНОЙ КОНТЕНТ -->
+<main>
+    <div class="container">
+        <div class="section-header fade-up">
+            <h1 class="section-title">Калькулятор стоимости</h1>
+            <div class="accent-line"></div>
+            <p style="color: var(--text-secondary); margin-top: 1rem;">Рассчитайте примерную стоимость вашей будущей татуировки</p>
+        </div>
+
+        <div class="calculator-wrapper">
+            <!-- Левая панель - форма -->
+            <div class="calculator-form fade-up">
+                <div class="form-group">
+                    <label class="form-label">МАСТЕР <span class="required">*</span></label>
+                    <select id="calcMaster">
+                        <option value="">Выберите мастера</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">СТИЛЬ <span class="required">*</span></label>
+                    <select id="calcStyle" disabled>
+                        <option value="">Сначала выберите мастера</option>
+                    </select>
+                    <div id="styleInfoMessage" style="font-size: 0.7rem; color: var(--accent); margin-top: 0.4rem;"></div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">ЧАСТЬ ТЕЛА <span class="required">*</span></label>
+                    <select id="calcBodyPart">
+                        <option value="">Выберите часть тела</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">РАЗМЕР (см²)</label>
+                    <div class="size-control">
+                        <input type="range" class="size-slider" id="sizeSlider" min="1" max="500" value="50" step="1">
+                        <div class="size-values">
+                            <span>1 см²</span>
+                            <span id="sizeValue" style="color: var(--accent);">50 см²</span>
+                            <span>500 см²</span>
+                        </div>
+                        <div class="size-input-wrapper">
+                            <input type="number" class="size-number-input" id="sizeInput" min="1" max="500" value="50" step="1">
+                            <span class="size-unit">см²</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">СЛОЖНОСТЬ</label>
+                    <div class="complexity-group" id="complexityGroup">
+                        <div class="complexity-option">
+                            <input type="radio" name="complexity" id="complexityLow" value="low">
+                            <label for="complexityLow" class="complexity-label">Низкая</label>
+                        </div>
+                        <div class="complexity-option">
+                            <input type="radio" name="complexity" id="complexityMedium" value="medium" checked>
+                            <label for="complexityMedium" class="complexity-label">Средняя</label>
+                        </div>
+                        <div class="complexity-option">
+                            <input type="radio" name="complexity" id="complexityHigh" value="high">
+                            <label for="complexityHigh" class="complexity-label">Высокая</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Правая панель - результат -->
+            <div class="result-panel fade-up">
+                <div class="result-header">
+                    <h3>ПРЕДВАРИТЕЛЬНАЯ СТОИМОСТЬ</h3>
+                    <div class="result-price" id="resultPrice">—</div>
+                </div>
+
+                <div class="result-deposit">
+                    <div class="result-deposit-label">Депозит для бронирования</div>
+                    <div class="result-deposit-value" id="resultDeposit">—</div>
+                </div>
+
+                <div>
+                    <div class="detail-row">
+                        <span class="detail-label">Время работы</span>
+                        <span class="detail-value" id="detailHours">—</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Ставка мастера</span>
+                        <span class="detail-value" id="detailRate">—</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Стиль</span>
+                        <span class="detail-value" id="detailStyle">—</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Часть тела</span>
+                        <span class="detail-value" id="detailBodyPart">—</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Размер</span>
+                        <span class="detail-value" id="detailSize">50 см²</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Сложность</span>
+                        <span class="detail-value" id="detailComplexity">Средняя</span>
+                    </div>
+                </div>
+
+                <button class="btn-primary" id="recalculateBtn">
+                    Рассчитать стоимость
+                </button>
+                <button class="btn-outline" id="proceedBtn" disabled>
+                    Перейти к записи
+                </button>
+            </div>
+        </div>
+
+        <!-- Инфо-панель с советами -->
+        <div class="info-panel fade-up">
+            <div class="info-title">ФАКТОРЫ, ВЛИЯЮЩИЕ НА СТОИМОСТЬ</div>
+            <div class="info-grid">
+                <div class="info-item">
+                    <div class="value">Опыт</div>
+                    <div class="label">Квалификация мастера</div>
+                </div>
+                <div class="info-item">
+                    <div class="value">Стиль</div>
+                    <div class="label">Сложность техники</div>
+                </div>
+                <div class="info-item">
+                    <div class="value">Размер</div>
+                    <div class="label">Площадь работы</div>
+                </div>
+                <div class="info-item">
+                    <div class="value">Детали</div>
+                    <div class="label">Проработка и цвет</div>
+                </div>
+            </div>
+            <p style="font-size: 0.75rem; color: var(--text-muted); text-align: center; margin-top: 1rem;">
+                Итоговая стоимость может быть скорректирована мастером после консультации
+            </p>
+        </div>
+    </div>
+</main>
+
+<!-- ФУТЕР -->
+<footer class="footer">
+    <div class="footer-content">
+        <div>
+            <div class="footer-logo">TATTOO STUDIO</div>
+            <p style="color: var(--text-secondary); margin-top: 0.5rem; font-size: 0.8rem;">Премиальная тату-студия</p>
+        </div>
+        <div class="footer-links">
+            <h4>Навигация</h4>
+            <a href="index.html">Главная</a>
+            <a href="portfolio.html">Портфолио</a>
+            <a href="calculator.html">Калькулятор</a>
+            <a href="booking.html">Запись</a>
+        </div>
+        <div class="footer-links">
+            <h4>Контакты</h4>
+            <a href="#">Москва, ул. Тверская 15</a>
+            <a href="tel:+79991234567">+7 (999) 123-45-67</a>
+            <a href="mailto:info@tattoo-studio.ru">info@tattoo-studio.ru</a>
+        </div>
+        <div class="footer-links">
+            <h4>Режим работы</h4>
+            <a href="#">Пн-Пт: 11:00 - 21:00</a>
+            <a href="#">Сб-Вс: 12:00 - 20:00</a>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <p>© 2024 TATTOO STUDIO. Все права защищены.</p>
+    </div>
+</footer>
+
+<button class="scroll-top" id="scrollTopBtn"><i class="fas fa-arrow-up"></i></button>
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+// ==================== ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ ====================
+let allMasters = [];
+let allStyles = [];
+let currentCalculation = {
+    master_id: null,
+    master_rate: null,
+    master_styles: [],
+    style_id: null,
+    body_part_id: null,
+    size: 50,
+    complexity: 'medium',
+    estimated_price: null,
+    deposit_amount: null,
+    hours: null
+};
+
+// ==================== ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ====================
+function showToast(message, type) {
+    const container = document.getElementById('toastContainer');
+    const toast = document.createElement('div');
+    toast.className = `toast ${type}`;
+    toast.innerHTML = `<span>${message}</span><button class="toast-close" onclick="this.parentElement.remove()" style="background:none; border:none; color:var(--text-muted); cursor:pointer;">×</button>`;
+    container.appendChild(toast);
+    setTimeout(() => toast.remove(), 4000);
+}
+
+function updateUI() {
+    document.getElementById('detailSize').textContent = currentCalculation.size + ' см²';
+    document.getElementById('sizeValue').textContent = currentCalculation.size + ' см²';
+    document.getElementById('sizeInput').value = currentCalculation.size;
+    document.getElementById('sizeSlider').value = currentCalculation.size;
+    
+    let complexityText = 'Средняя';
+    if (currentCalculation.complexity === 'low') complexityText = 'Низкая';
+    if (currentCalculation.complexity === 'high') complexityText = 'Высокая';
+    document.getElementById('detailComplexity').textContent = complexityText;
+    
+    if (currentCalculation.master_rate) {
+        document.getElementById('detailRate').textContent = currentCalculation.master_rate + ' ₽/час';
+    }
+}
+
+// Обновление выбора стиля мастера
+async function updateStyleSelect() {
+    const styleSelect = document.getElementById('calcStyle');
+    const infoMessage = document.getElementById('styleInfoMessage');
+    
+    if (!currentCalculation.master_styles || currentCalculation.master_styles.length === 0) {
+        styleSelect.innerHTML = '<option value="">У этого мастера нет стилей</option>';
+        styleSelect.disabled = true;
+        infoMessage.innerHTML = 'Выберите другого мастера';
+        currentCalculation.style_id = null;
+        document.getElementById('detailStyle').textContent = '—';
+        return;
+    }
+    
+    styleSelect.innerHTML = '<option value="">Выберите стиль</option>' + 
+        currentCalculation.master_styles.map(style => `<option value="${style.id}">${style.name}</option>`).join('');
+    styleSelect.disabled = false;
+    infoMessage.innerHTML = `Стили: ${currentCalculation.master_styles.map(s => s.name).join(', ')}`;
+    
+    if (currentCalculation.master_styles.length > 0 && !currentCalculation.style_id) {
+        styleSelect.value = currentCalculation.master_styles[0].id;
+        currentCalculation.style_id = currentCalculation.master_styles[0].id;
+        const selectedStyle = currentCalculation.master_styles.find(s => s.id == currentCalculation.style_id);
+        document.getElementById('detailStyle').textContent = selectedStyle?.name || '—';
+    }
+}
+
+// ==================== ЗАГРУЗКА ДАННЫХ ИЗ БД ====================
+async function loadMasters() {
+    try {
+        const response = await fetch('http://localhost/tattoo-studio/api/public/masters.php');
+        const result = await response.json();
+        const select = document.getElementById('calcMaster');
+        
+        if (result.success && result.data && result.data.length > 0) {
+            allMasters = result.data;
+            select.innerHTML = '<option value="">Выберите мастера</option>' + 
+                result.data.map(m => `<option value="${m.id}" data-rate="${m.hourly_rate}" data-styles='${JSON.stringify(m.work_styles || "")}'>${m.full_name} — ${m.hourly_rate} ₽/час</option>`).join('');
+        } else {
+            select.innerHTML = '<option value="">Нет мастеров</option>';
+        }
+    } catch(e) {
+        console.error('Error loading masters:', e);
+        showToast('Ошибка загрузки мастеров', 'error');
+    }
+}
+
+async function loadBodyParts() {
+    try {
+        const response = await fetch('http://localhost/tattoo-studio/api/public/body-parts.php');
+        const result = await response.json();
+        const select = document.getElementById('calcBodyPart');
+        
+        if (result.success && result.data && result.data.length > 0) {
+            select.innerHTML = '<option value="">Выберите часть тела</option>' + 
+                result.data.map(b => `<option value="${b.id}">${b.name}</option>`).join('');
+        } else {
+            select.innerHTML = '<option value="">Нет данных</option>';
+        }
+    } catch(e) {
+        console.error('Error loading body parts:', e);
+        showToast('Ошибка загрузки частей тела', 'error');
+    }
+}
+
+async function loadStyles() {
+    try {
+        const response = await fetch('http://localhost/tattoo-studio/api/public/styles.php');
+        const result = await response.json();
+        if (result.success && result.data) {
+            allStyles = result.data;
+        }
+        return allStyles;
+    } catch(e) {
+        console.error('Error loading styles:', e);
+        return [];
+    }
+}
+
+// ==================== РАСЧЁТ СТОИМОСТИ ====================
+async function calculatePrice() {
+    if (!currentCalculation.master_id) {
+        showToast('Выберите мастера', 'error');
+        return;
+    }
+    if (!currentCalculation.style_id) {
+        showToast('Выберите стиль', 'error');
+        return;
+    }
+    if (!currentCalculation.body_part_id) {
+        showToast('Выберите часть тела', 'error');
+        return;
+    }
+    
+    const resultPrice = document.getElementById('resultPrice');
+    const resultDeposit = document.getElementById('resultDeposit');
+    const proceedBtn = document.getElementById('proceedBtn');
+    
+    resultPrice.innerHTML = '<span class="skeleton" style="display: inline-block; width: 140px; height: 48px;"></span>';
+    resultDeposit.innerHTML = '<span class="skeleton" style="display: inline-block; width: 100px; height: 24px;"></span>';
+    proceedBtn.disabled = true;
+    
+    try {
+        const response = await fetch('http://localhost/tattoo-studio/api/client/calculate.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                master_id: currentCalculation.master_id,
+                style_id: currentCalculation.style_id,
+                body_part_id: currentCalculation.body_part_id,
+                size_sq_cm: currentCalculation.size,
+                complexity_level: currentCalculation.complexity
+            })
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            currentCalculation.estimated_price = result.estimated_price;
+            currentCalculation.deposit_amount = result.deposit_amount;
+            currentCalculation.hours = result.hours;
+            
+            resultPrice.innerHTML = result.estimated_price.toLocaleString() + ' <small>₽</small>';
+            resultDeposit.innerHTML = result.deposit_amount.toLocaleString() + ' ₽';
+            document.getElementById('detailHours').textContent = result.hours + ' ч';
+            
+            localStorage.setItem('bookingPrefill', JSON.stringify({
+                master_id: currentCalculation.master_id,
+                style_id: currentCalculation.style_id,
+                body_part_id: currentCalculation.body_part_id,
+                size: currentCalculation.size,
+                complexity: currentCalculation.complexity,
+                price: result.estimated_price,
+                deposit: result.deposit_amount
+            }));
+            
+            proceedBtn.disabled = false;
+        } else {
+            resultPrice.innerHTML = 'Ошибка';
+            resultDeposit.innerHTML = '—';
+            showToast(result.error || 'Ошибка расчёта', 'error');
+        }
+    } catch(e) {
+        console.error('Calculation error:', e);
+        resultPrice.innerHTML = 'Ошибка';
+        resultDeposit.innerHTML = '—';
+        showToast('Ошибка соединения', 'error');
+    }
+}
+
+function proceedToBooking() {
+    if (!currentCalculation.estimated_price) {
+        showToast('Сначала рассчитайте стоимость', 'error');
+        return;
+    }
+    window.location.href = 'booking.html';
+}
+
+// ==================== УВЕДОМЛЕНИЯ НА КНОПКЕ "ЧАТЫ" ====================
+async function updateUnreadCount() {
+    const token = localStorage.getItem('token');
+    const chatLink = document.getElementById('chatLink');
+    if (!token || !chatLink) return;
+    
+    try {
+        const response = await fetch('http://localhost/tattoo-studio/api/chat/unread.php', {
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const result = await response.json();
+        if (result.success && result.unread_count > 0) {
+            chatLink.innerHTML = `Чаты <span style="background: var(--accent); border-radius: 12px; padding: 0 6px; margin-left: 5px; font-size: 0.7rem;">${result.unread_count}</span>`;
+        } else {
+            chatLink.innerHTML = 'Чаты';
+        }
+    } catch(e) {
+        chatLink.innerHTML = 'Чаты';
+    }
+}
+
+// ==================== ОБРАБОТЧИКИ ====================
+function setupEventListeners() {
+    document.getElementById('calcMaster').addEventListener('change', async function() {
+        const selectedOption = this.options[this.selectedIndex];
+        if (this.value) {
+            currentCalculation.master_id = this.value;
+            currentCalculation.master_rate = parseInt(selectedOption.dataset.rate);
+            
+            const stylesStr = selectedOption.dataset.styles || '';
+            await loadStyles();
+            
+            if (stylesStr) {
+                const masterStyleNames = stylesStr.split(',').map(s => s.trim().toLowerCase());
+                currentCalculation.master_styles = allStyles.filter(style => 
+                    masterStyleNames.some(masterStyle => masterStyle.includes(style.name.toLowerCase()))
+                );
+            } else {
+                currentCalculation.master_styles = [];
+            }
+            
+            await updateStyleSelect();
+            document.getElementById('detailRate').textContent = currentCalculation.master_rate + ' ₽/час';
+        } else {
+            currentCalculation.master_id = null;
+            currentCalculation.master_rate = null;
+            currentCalculation.master_styles = [];
+            currentCalculation.style_id = null;
+            document.getElementById('calcStyle').innerHTML = '<option value="">Сначала выберите мастера</option>';
+            document.getElementById('calcStyle').disabled = true;
+            document.getElementById('styleInfoMessage').innerHTML = '';
+            document.getElementById('detailStyle').textContent = '—';
+            document.getElementById('detailRate').textContent = '—';
+        }
+    });
+    
+    document.getElementById('calcStyle').addEventListener('change', function() {
+        currentCalculation.style_id = this.value || null;
+        if (this.value) {
+            const selectedStyle = currentCalculation.master_styles.find(s => s.id == this.value);
+            document.getElementById('detailStyle').textContent = selectedStyle?.name || '—';
+        } else {
+            document.getElementById('detailStyle').textContent = '—';
+        }
+    });
+    
+    document.getElementById('calcBodyPart').addEventListener('change', function() {
+        const selectedOption = this.options[this.selectedIndex];
+        currentCalculation.body_part_id = this.value || null;
+        document.getElementById('detailBodyPart').textContent = selectedOption?.text || '—';
+    });
+    
+    const sizeSlider = document.getElementById('sizeSlider');
+    const sizeInput = document.getElementById('sizeInput');
+    
+    const updateSize = (value) => {
+        value = Math.min(500, Math.max(1, parseInt(value) || 1));
+        currentCalculation.size = value;
+        updateUI();
+    };
+    
+    sizeSlider.addEventListener('input', (e) => updateSize(e.target.value));
+    sizeInput.addEventListener('change', (e) => updateSize(e.target.value));
+    
+    document.querySelectorAll('input[name="complexity"]').forEach(radio => {
+        radio.addEventListener('change', () => {
+            if (radio.checked) {
+                currentCalculation.complexity = radio.value;
+                updateUI();
+            }
+        });
+    });
+    
+    document.getElementById('recalculateBtn').addEventListener('click', calculatePrice);
+    document.getElementById('proceedBtn').addEventListener('click', proceedToBooking);
+}
+
+// ==================== UI ФУНКЦИИ ====================
+function checkFadeUp() {
+    document.querySelectorAll('.fade-up').forEach(el => {
+        const rect = el.getBoundingClientRect();
+        if (rect.top < window.innerHeight - 100) el.classList.add('visible');
+    });
+}
+
+function updateAuthLink() {
+    const token = localStorage.getItem('token');
+    const authLink = document.getElementById('authLink');
+    const chatLink = document.getElementById('chatLink');
+    
+    if (token) {
+        document.body.classList.add('authorized');
+        try {
+            const userData = JSON.parse(atob(token));
+            if (userData.role === 'admin') {
+                authLink.innerHTML = '<i class="fas fa-crown"></i>';
+                authLink.href = 'admin-panel.html';
+            } else if (userData.role === 'master') {
+                authLink.innerHTML = '<i class="fas fa-brush"></i>';
+                authLink.href = 'master-panel.html';
+            } else {
+                authLink.innerHTML = '<i class="fas fa-user"></i>';
+                authLink.href = 'profile.html';
+            }
+            if (chatLink) {
+                chatLink.style.display = 'block';
+                updateUnreadCount();
+            }
+        } catch(e) {
+            authLink.innerHTML = '<i class="fas fa-user"></i>';
+            authLink.href = 'login.html';
+        }
+    } else {
+        document.body.classList.remove('authorized');
+        authLink.innerHTML = '<i class="fas fa-user"></i>';
+        authLink.href = 'login.html';
+        if (chatLink) chatLink.style.display = 'none';
+    }
+}
+
+function handleNavbarScroll() {
+    const navbar = document.getElementById('navbar');
+    if (window.scrollY > 50) navbar.classList.add('scrolled');
+    else navbar.classList.remove('scrolled');
+}
+
+function initBurgerMenu() {
+    const burger = document.getElementById('burger');
+    const navMenu = document.getElementById('navMenu');
+    if (burger) {
+        burger.addEventListener('click', () => {
+            burger.classList.toggle('active');
+            navMenu.classList.toggle('active');
+            document.body.style.overflow = navMenu.classList.contains('active') ? 'hidden' : '';
+        });
+    }
+    document.querySelectorAll('.nav-menu a').forEach(link => {
+        link.addEventListener('click', () => {
+            burger?.classList.remove('active');
+            navMenu?.classList.remove('active');
+            document.body.style.overflow = '';
+        });
+    });
+}
+
+// ==================== ИНИЦИАЛИЗАЦИЯ ====================
+document.addEventListener('DOMContentLoaded', async () => {
+    await loadMasters();
+    await loadBodyParts();
+    await loadStyles();
+    setupEventListeners();
+    updateUI();
+    updateAuthLink();
+    initBurgerMenu();
+    
+    document.getElementById('scrollTopBtn')?.addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    
+    window.addEventListener('scroll', () => {
+        handleNavbarScroll();
+        const btn = document.getElementById('scrollTopBtn');
+        if (window.scrollY > 300) btn?.classList.add('active');
+        else btn?.classList.remove('active');
+        checkFadeUp();
+    });
+    
+    checkFadeUp();
+    
+    // Восстанавливаем сохранённые данные, но НЕ вызываем calculatePrice автоматически
+    const savedData = localStorage.getItem('bookingPrefill');
+    if (savedData) {
+        try {
+            const data = JSON.parse(savedData);
+            if (data.master_id) {
+                document.getElementById('calcMaster').value = data.master_id;
+                document.getElementById('calcMaster').dispatchEvent(new Event('change'));
+                setTimeout(() => {
+                    if (data.style_id) document.getElementById('calcStyle').value = data.style_id;
+                    if (data.body_part_id) document.getElementById('calcBodyPart').value = data.body_part_id;
+                    if (data.size) {
+                        currentCalculation.size = data.size;
+                        updateUI();
+                    }
+                    if (data.complexity) {
+                        currentCalculation.complexity = data.complexity;
+                        document.querySelector(`input[value="${data.complexity}"]`).checked = true;
+                        updateUI();
+                    }
+                    // НЕ вызываем calculatePrice автоматически
+                }, 300);
+            }
+        } catch(e) {}
+    }
+    
+    setInterval(() => {
+        if (localStorage.getItem('token')) updateUnreadCount();
+    }, 10000);
+});
+</script>
+</body>
+</html>
